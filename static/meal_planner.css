@@ -1,0 +1,740 @@
+/* Meal Planner (aligned with base.css & dashboard screenshot) */
+.italic-sage {
+    font-style: italic;
+    color: var(--sage-700);
+}
+
+.planner-header-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .planner-header-row {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+}
+
+.planner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.mp-macro-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.planner-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.7rem;
+}
+
+.summary-box {
+    background-color: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 0.85rem;
+    min-width: 0;
+}
+
+.summary-box span {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--slate-500);
+    margin-bottom: 0.2rem;
+}
+
+.summary-box strong {
+    display: block;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--darkslate);
+}
+
+.summary-box small {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--slate-500);
+}
+
+.summary-box--highlight,
+.summary-box.is-sage {
+    background-color: var(--sage-50);
+    border-color: var(--sage-200);
+}
+
+.summary-box--highlight span,
+.summary-box.is-sage span {
+    color: var(--sage-800);
+    font-weight: 600;
+}
+
+.summary-box.is-over {
+    background-color: var(--rose-50);
+    border-color: var(--rose-200);
+}
+
+.summary-box.is-over span,
+.summary-box.is-over strong {
+    color: var(--rose-700);
+}
+
+.mp-inside-gi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.gi-widget-card {
+    background-color: var(--white);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 0.95rem 1.05rem;
+}
+
+.gi-widget-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.gi-title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--darkslate);
+}
+
+.gi-net-carbs {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.gi-net-label {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--slate-500);
+}
+
+.gi-net-value {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--darkslate);
+}
+
+.gi-gl-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.45rem;
+}
+
+.gi-gl-label {
+    font-size: 0.76rem;
+    color: var(--slate-600);
+}
+
+.gi-gl-badge {
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-full);
+    font-size: 0.72rem;
+    font-weight: 700;
+    background-color: var(--rose-50);
+    color: var(--rose-700);
+}
+
+.gi-gl-badge[data-level="low"] {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.gi-gl-badge[data-level="medium"],
+.gi-gl-badge[data-level="moderate"] {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.gi-gl-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.gi-gl-bar {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+}
+
+.gi-seg {
+    flex: 1;
+    height: 100%;
+}
+
+.gi-seg--low {
+    background-color: #10b981;
+    border-radius: 999px 0 0 999px;
+}
+
+.gi-seg--med {
+    background-color: #fbbf24;
+}
+
+.gi-seg--high {
+    background-color: #f43f5e;
+    border-radius: 0 999px 999px 0;
+}
+
+.gi-gl-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 16px;
+    border-radius: 3px;
+    background-color: var(--darkslate);
+    border: 1px solid var(--white);
+    transition: left 0.25s ease;
+}
+
+.gi-gl-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.scale-low {
+    color: #059669;
+}
+
+.scale-med {
+    color: #d97706;
+}
+
+.scale-high {
+    color: #e11d48;
+}
+
+.gi-info-box {
+    margin-top: 0.7rem;
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 0.55rem 0.75rem;
+}
+
+.gi-info-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--slate-700);
+}
+
+.gi-info-grid {
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    color: var(--slate-600);
+}
+
+.gi-warning-text {
+    margin: 0.55rem 0 0;
+    font-size: 0.78rem;
+    color: var(--rose-700);
+}
+
+.gi-rec-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.gi-rec-card {
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+}
+
+.gi-rec-card--reduce {
+    background-color: var(--rose-50);
+    border: 1px solid var(--rose-200);
+}
+
+.gi-rec-card--add {
+    background-color: var(--sage-50);
+    border: 1px solid var(--sage-200);
+}
+
+.gi-rec-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.74rem;
+    font-weight: 800;
+    margin-bottom: 0.35rem;
+}
+
+.gi-rec-heading--reduce {
+    color: var(--rose-700);
+}
+
+.gi-rec-heading--add {
+    color: var(--sage-800);
+}
+
+.gi-rec-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+    color: var(--darkslate);
+}
+
+.planner-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (min-width: 1024px) {
+    .planner-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.slots-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.clear-slots-btn {
+    border: 0;
+    background: transparent;
+    color: var(--rose-600);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.25rem 0.4rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.clear-slots-btn:hover {
+    background-color: var(--rose-50);
+    color: var(--rose-700);
+}
+
+.slots-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.sub-heading-bold {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--darkslate);
+}
+
+.meal-slot-card {
+    background-color: var(--white);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.25rem;
+    box-shadow: 0 6px 18px rgba(30, 41, 34, 0.035);
+}
+
+.meal-slot-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.meal-slot-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.meal-slot-icon {
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 0.65rem;
+    background-color: var(--sage-50);
+    border: 1px solid var(--sage-200);
+    color: var(--sage-700);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.meal-slot-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--darkslate);
+}
+
+.meal-slot-count {
+    font-size: 0.72rem;
+    color: var(--slate-500);
+}
+
+.meal-slot-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.meal-slot-kcal {
+    padding: 0.24rem 0.7rem;
+    border-radius: var(--radius-full);
+    background-color: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--darkslate);
+    white-space: nowrap;
+}
+
+.meal-slot-empty {
+    margin-top: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--slate-200);
+    background-color: var(--slate-50);
+    font-size: 0.76rem;
+    color: var(--slate-500);
+    text-align: center;
+}
+
+.meal-slot-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.55rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-md);
+    background-color: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    font-size: 0.78rem;
+}
+
+.meal-slot-item span {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--slate-500);
+}
+
+.icon-delete-btn {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: var(--radius-full);
+    border: 0;
+    background: transparent;
+    color: var(--slate-400);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.icon-delete-btn:hover {
+    background-color: var(--rose-50);
+    color: var(--rose-600);
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+    margin-bottom: 1rem;
+}
+
+.filter-chip {
+    border: 1px solid var(--slate-200);
+    background-color: var(--white);
+    color: var(--slate-600);
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--radius-full);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-chip:hover {
+    border-color: var(--sage-300);
+    background-color: var(--sage-50);
+    color: var(--sage-800);
+}
+
+.filter-chip.is-active {
+    background-color: var(--sage-700);
+    border-color: var(--sage-700);
+    color: var(--white);
+}
+
+.food-library-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 36rem;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.food-card {
+    background-color: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 0.95rem 1rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.food-card:hover {
+    border-color: var(--sage-300);
+    background-color: var(--white);
+}
+
+.food-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.55rem;
+}
+
+.food-card-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.25rem;
+}
+
+.gi-pill {
+    padding: 0.14rem 0.55rem;
+    border-radius: var(--radius-full);
+    font-size: 0.68rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.gi-pill.low {
+    background-color: #E6F6EF;
+    color: #065F46;
+}
+
+.gi-pill.med {
+    background-color: var(--amber-100);
+    color: var(--amber-800);
+}
+
+.gi-pill.high {
+    background-color: var(--rose-50);
+    color: var(--rose-700);
+}
+
+.food-cat-label {
+    font-size: 0.7rem;
+    color: var(--slate-500);
+}
+
+.food-card-name {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--darkslate);
+}
+
+.food-card-kcal {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--darkslate);
+    white-space: nowrap;
+}
+
+.food-macro-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.7rem;
+    color: var(--slate-700);
+}
+
+.macro-chip {
+    background-color: var(--white);
+    border: 1px solid var(--slate-200);
+    border-radius: 0.45rem;
+    padding: 0.18rem 0.5rem;
+}
+
+.macro-chip.is-high-sugar {
+    background-color: var(--rose-50);
+    border-color: var(--rose-200);
+    color: var(--rose-700);
+    font-weight: 600;
+}
+
+.food-add-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.food-add-label {
+    font-size: 0.72rem;
+    color: var(--slate-500);
+}
+
+.slot-add-btn {
+    border: 1px solid var(--slate-200);
+    background-color: var(--white);
+    color: var(--darkslate);
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-full);
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.slot-add-btn:hover {
+    border-color: var(--sage-700);
+    background-color: var(--sage-50);
+    color: var(--sage-800);
+}
+
+.toast-banner {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 50;
+    max-width: 380px;
+    background-color: var(--darkslate);
+    color: var(--white);
+    padding: 12px 16px;
+    border-radius: 16px;
+    box-shadow: 0 20px 35px rgba(15, 23, 42, 0.22);
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.toast-icon {
+    color: var(--sage-400);
+}
+
+.is-hidden {
+    display: none !important;
+}
+
+/* Match Dashboard greeting & Clear All Slots link style on Meal Planner */
+.planner-header-row .page-title,
+#plannerGreeting {
+    font-family: "Playfair Display", Georgia, serif !important;
+    font-weight: 500 !important;
+    color: var(--darkslate) !important;
+}
+
+.planner-header-row .page-title .italic-sage,
+#plannerGreeting .italic-sage {
+    font-style: normal !important;
+    color: var(--darkslate) !important;
+}
+
+button.clear-slots-btn,
+#clearSlotsBtn {
+    appearance: none;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0.2rem 0.35rem !important;
+    color: #e11d48 !important;
+    font-family: "Inter", sans-serif !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+button.clear-slots-btn:hover,
+#clearSlotsBtn:hover {
+    background: #fff1f2 !important;
+    color: #be123c !important;
+}
+
+.planner-grid> :last-child h1,
+.planner-grid> :last-child h2,
+.planner-grid> :last-child h3 {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    margin: 0 0 0.5rem 0 !important;
+    color: var(--darkslate) !important;
+}
+
+@media (max-width: 1024px) {
+    .planner-summary-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .food-library-scroll {
+        max-height: 26rem;
+    }
+}
+
+@media (max-width: 900px) {
+
+    .gi-rec-row,
+    .gi-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .planner-summary-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

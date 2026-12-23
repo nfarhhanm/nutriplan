@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriPlan - My Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/base.css">
+    <link rel="stylesheet" href="/static/profile.css">
+</head>
+<body class="app-body">
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="/dashboard" class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+                <span class="brand-name">NutriPlan</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/calculator">Nutrition Calculator</a>
+                <a href="/meal-planner">Meal Planner</a>
+                <a href="/info">Information</a>
+                <a href="/formula">Formulas</a>
+            </nav>
+            <a href="/profile" class="user-pill" id="navUserPill">
+                <span class="user-avatar-sm" id="navUserAvatar">NP</span>
+                <span id="navUserName">Nurul Hidayah</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header-row" style="margin-bottom: 1.5rem;">
+            <div>
+                <h1 class="hero-title-lg">My Profile.</h1>
+                <p class="body-copy">Update your onboarding survey details anytime. Saving immediately updates your Dashboard and Meal Planner targets.</p>
+            </div>
+            <div class="profile-toolbar">
+                <a href="/survey" class="btn btn-outline"><i class="fa-solid fa-clipboard-list"></i> Retake Onboarding Survey</a>
+                <button type="button" id="logoutBtn" class="btn btn-danger-outline"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
+            </div>
+        </div>
+
+        <div id="profileFeedback" class="feedback-banner is-hidden" style="margin-bottom: 1.25rem;">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="profileFeedbackText">Profile saved and targets updated.</span>
+        </div>
+
+        <section class="grid-12 items-start">
+            <!-- Left: Editable Form -->
+            <form id="profileForm" class="card col-8 stack-md">
+                <div>
+                    <h2 class="form-section-title">Account Information</h2>
+                    <div class="form-grid-2" style="margin-top: 0.9rem;">
+                        <div class="form-field">
+                            <label class="field-label" for="profName">Name</label>
+                            <input type="text" id="profName" class="form-control" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label" for="profEmail">Email Address</label>
+                            <input type="email" id="profEmail" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-divider">
+                    <h2 class="form-section-title">Body Metrics</h2>
+                    <div class="form-grid-4" style="margin-top: 0.9rem;">
+                        <div class="form-field">
+                            <label class="field-label" for="profAge">Age (yrs)</label>
+                            <input type="number" id="profAge" class="form-control" min="10" max="120" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label" for="profGender">Gender</label>
+                            <select id="profGender" class="form-control">
+                                <option value="female">Female</option>
+                                <option value="male">Male</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label" for="profWeight">Weight (kg)</label>
+                            <input type="number" id="profWeight" class="form-control" step="0.1" min="20" max="300" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label" for="profHeight">Height (cm)</label>
+                            <input type="number" id="profHeight" class="form-control" step="0.1" min="100" max="250" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-divider">
+                    <h2 class="form-section-title">Occupation, Activity &amp; Stress</h2>
+                    <div class="form-grid-3" style="margin-top: 0.9rem;">
+                        <div class="form-field">
+                            <label class="field-label" for="profOccupation">Occupation</label>
+                            <select id="profOccupation" class="form-control">
+                                <option value="Student">Student</option>
+                                <option value="Worker">Worker</option>
+                                <option value="Freelancer">Freelancer</option>
+                                <option value="Homemaker">Homemaker</option>
+                                <option value="Retired">Retired</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label" for="profActivity">Weekly Exercise</label>
+                            <select id="profActivity" class="form-control">
+                                <option value="sedentary">Sedentary (0 days/week)</option>
+                                <option value="lightly active">1–2 times / week (Light)</option>
+                                <option value="moderately active">3–4 times / week (Moderate)</option>
+                                <option value="very active">5+ times / week (Active)</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label" for="profStress">Stress Factor</label>
+                            <select id="profStress" class="form-control">
+                                <option value="1.0">Low (1.00)</option>
+                                <option value="1.05">Moderate (1.05)</option>
+                                <option value="1.1">High (1.10)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-divider">
+                    <h2 class="form-section-title">Nutritional Status &amp; Health Conditions</h2>
+                    <div class="form-field" style="margin-top: 0.9rem;">
+                        <label class="field-label" for="profGoal">Current Nutritional Status</label>
+                        <select id="profGoal" class="form-control">
+                            <option value="maintain">Maintain weight &amp; balanced energy</option>
+                            <option value="diabetes">Looking to reduce sugar &amp; refined carbs</option>
+                            <option value="lose">Weight management (calorie deficit)</option>
+                            <option value="gain">Healthy weight gain</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-top: 0.9rem;">
+                        <span class="field-label">Health Conditions</span>
+                        <div class="conditions-grid">
+                            <label class="option-card">
+                                <input type="checkbox" name="conditions" value="None / Generally healthy">
+                                <span class="option-box"><span>None / Generally healthy</span><i class="fa-solid fa-check check-icon"></i></span>
+                            </label>
+                            <label class="option-card">
+                                <input type="checkbox" name="conditions" value="Prediabetes / Type 2 Diabetes">
+                                <span class="option-box"><span>Prediabetes / Type 2 Diabetes</span><i class="fa-solid fa-check check-icon"></i></span>
+                            </label>
+                            <label class="option-card">
+                                <input type="checkbox" name="conditions" value="Hypertension (High Blood Pressure)">
+                                <span class="option-box"><span>Hypertension (High Blood Pressure)</span><i class="fa-solid fa-check check-icon"></i></span>
+                            </label>
+                            <label class="option-card">
+                                <input type="checkbox" name="conditions" value="High Cholesterol">
+                                <span class="option-box"><span>High Cholesterol</span><i class="fa-solid fa-check check-icon"></i></span>
+                            </label>
+                            <label class="option-card">
+                                <input type="checkbox" name="conditions" value="Food Allergies / Intolerances">
+                                <span class="option-box"><span>Food Allergies / Intolerances</span><i class="fa-solid fa-check check-icon"></i></span>
+                            </label>
+                            <label class="option-card">
+                                <input type="checkbox" name="conditions" value="PCOS / Hormonal Imbalance">
+                                <span class="option-box"><span>PCOS / Hormonal Imbalance</span><i class="fa-solid fa-check check-icon"></i></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-field" style="margin-top: 0.9rem;">
+                        <label class="field-label" for="profNotes">Other Health Conditions or Notes</label>
+                        <textarea id="profNotes" class="form-control" rows="3" placeholder="Optional dietary or health notes..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-sage-lg">Save Profile Changes <i class="fa-solid fa-check"></i></button>
+            </form>
+
+            <!-- Right: Metabolic Snapshot Sidebar -->
+            <aside class="col-4 stack-md">
+                <div class="card stack-md">
+                    <div class="profile-sidebar-head">
+                        <div class="profile-avatar-lg" id="sidebarAvatar">NP</div>
+                        <div>
+                            <div class="profile-sidebar-name" id="sidebarName">NutriPlan User</div>
+                            <div class="profile-sidebar-email" id="sidebarEmail">—</div>
+                        </div>
+                    </div>
+
+                    <div class="snapshot-box">
+                        <span class="snapshot-label">Metabolic Snapshot</span>
+                        <div class="snapshot-cal"><span id="snapCalories">2,092</span> <span class="snapshot-unit">kcal/day</span></div>
+                        <div class="snapshot-bmi" id="snapBmi">BMI: 25.5 kg/m² (Overweight)</div>
+                    </div>
+
+                    <div>
+                        <div class="snapshot-row"><span>Occupation</span><strong id="snapOccupation">Worker</strong></div>
+                        <div class="snapshot-row"><span>Exercise Frequency</span><strong id="snapExercise">1–2 times/week</strong></div>
+                        <div class="snapshot-row"><span>Stress Factor</span><strong id="snapStress">Moderate</strong></div>
+                        <div class="snapshot-row is-last"><span>Free Sugar Limit</span><strong class="text-rose-label" id="snapSugar">&le; 25g / day</strong></div>
+                    </div>
+                </div>
+
+                <div class="sync-info-card">
+                    <div style="display: flex; align-items: center; gap: 0.45rem; font-weight: 700; color: var(--darkslate); margin-bottom: 0.3rem;">
+                        <i class="fa-solid fa-circle-info text-sage-dark"></i> Data Sync Active
+                    </div>
+                    <p>Your profile data is synced via <code>localStorage</code> and your Flask ML backend across the Dashboard, Calculator, and Meal Planner views.</p>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>NutriPlan &bull; Academic Final Year Project (FYP) Prototype</span>
+            <span>Malaysia</span>
+        </div>
+    </footer>
+
+    <script src="/static/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriPlan - Quick Health &amp; Lifestyle Survey</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/survey.css">
+</head>
+<body>
+
+    <!-- Main Survey Card -->
+    <main class="survey-main">
+        <div class="survey-card">
+
+            <!-- Brand Logo (Inside Card like Login Page) -->
+            <a href="/dashboard" class="brand-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <span class="brand-name">NutriPlan</span>
+            </a>
+
+            <!-- Progress Header -->
+            <div class="progress-header">
+                <div class="progress-meta">
+                    <span id="stepBadge" class="step-badge">Step 1 of 3 &bull; Basic Profile</span>
+                    <span id="stepPercent" class="step-percent">33%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="progressBar" class="progress-fill" style="width: 33%"></div>
+                </div>
+                <div class="heading-block">
+                    <h1 id="stepHeading" class="step-heading">
+                        Tell us a little about <span class="italic-accent">yourself.</span>
+                    </h1>
+                    <p id="stepSubtext" class="step-subtext">
+                        This helps us personalise your daily energy and macronutrient targets.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Inline Error Banner -->
+            <div id="surveyError" class="error-banner hidden" role="alert">
+                <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                <span id="surveyErrorText"></span>
+            </div>
+
+            <form id="surveyForm" novalidate>
+
+                <!-- STEP 1: Age, Gender, Weight, Height -->
+                <div id="step1" class="step-panel">
+                    <div class="form-row-2">
+                        <div class="field-group">
+                            <label for="age" class="field-label">Age (years)</label>
+                            <input
+                                type="number"
+                                id="age"
+                                min="12"
+                                max="110"
+                                required
+                                placeholder="e.g. 28"
+                                class="text-input"
+                            >
+                        </div>
+
+                        <div class="field-group">
+                            <span class="field-label">Gender</span>
+                            <div class="gender-grid">
+                                <label class="choice-box">
+                                    <input type="radio" name="gender" value="female" class="sr-only" checked>
+                                    <div class="choice-card choice-card--inline">
+                                        <i class="fa-solid fa-venus choice-icon-inline"></i>
+                                        <span>Female</span>
+                                    </div>
+                                </label>
+                                <label class="choice-box">
+                                    <input type="radio" name="gender" value="male" class="sr-only">
+                                    <div class="choice-card choice-card--inline">
+                                        <i class="fa-solid fa-mars choice-icon-inline"></i>
+                                        <span>Male</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="field-group">
+                            <label for="weight" class="field-label">Weight (kg)</label>
+                            <input
+                                type="number"
+                                id="weight"
+                                step="0.1"
+                                min="25"
+                                max="300"
+                                required
+                                placeholder="e.g. 65.5"
+                                class="text-input"
+                            >
+                        </div>
+
+                        <div class="field-group">
+                            <label for="height" class="field-label">Height (cm)</label>
+                            <input
+                                type="number"
+                                id="height"
+                                step="0.5"
+                                min="100"
+                                max="240"
+                                required
+                                placeholder="e.g. 168"
+                                class="text-input"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Auto BMI Preview Box -->
+                    <div id="bmiPreviewBox" class="bmi-box hidden">
+                        <div>
+                            <span class="bmi-label">Estimated BMI</span>
+                            <div class="bmi-reading">
+                                <span id="bmiValue">--</span>
+                                <span class="bmi-unit">kg/m&sup2;</span>
+                            </div>
+                        </div>
+                        <span id="bmiCategoryBadge" class="bmi-badge">--</span>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Occupation, Physical Activity, Stress Factor -->
+                <div id="step2" class="step-panel hidden">
+                    <!-- Occupation -->
+                    <div class="field-group">
+                        <span class="field-label">Occupation</span>
+                        <div class="occupation-grid">
+                            <label class="choice-box">
+                                <input type="radio" name="occupation" value="worker" class="sr-only" checked>
+                                <div class="choice-card choice-card--square">
+                                    <i class="fa-solid fa-briefcase choice-icon-large"></i>
+                                    <span class="choice-title">Worker</span>
+                                </div>
+                            </label>
+                            <label class="choice-box">
+                                <input type="radio" name="occupation" value="student" class="sr-only">
+                                <div class="choice-card choice-card--square">
+                                    <i class="fa-solid fa-graduation-cap choice-icon-large"></i>
+                                    <span class="choice-title">Student</span>
+                                </div>
+                            </label>
+                            <label class="choice-box">
+                                <input type="radio" name="occupation" value="retired" class="sr-only">
+                                <div class="choice-card choice-card--square">
+                                    <i class="fa-solid fa-mug-hot choice-icon-large"></i>
+                                    <span class="choice-title">Retired</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Physical Activity -->
+                    <div class="field-group">
+                        <span class="field-label">
+                            Physical Activity <span class="field-hint">(How many times do you exercise a week?)</span>
+                        </span>
+                        <div class="activity-grid">
+                            <label class="choice-box">
+                                <input type="radio" name="activity" value="0" data-factor="1.2" class="sr-only">
+                                <div class="choice-card choice-card--activity">
+                                    <div class="activity-title">0 times / week</div>
+                                    <div class="activity-desc">Sedentary / little to no exercise</div>
+                                </div>
+                            </label>
+                            <label class="choice-box">
+                                <input type="radio" name="activity" value="1-2" data-factor="1.375" class="sr-only" checked>
+                                <div class="choice-card choice-card--activity">
+                                    <div class="activity-title">1 &ndash; 2 times / week</div>
+                                    <div class="activity-desc">Lightly active routine</div>
+                                </div>
+                            </label>
+                            <label class="choice-box">
+                                <input type="radio" name="activity" value="3-4" data-factor="1.55" class="sr-only">
+                                <div class="choice-card choice-card--activity">
+                                    <div class="activity-title">3 &ndash; 4 times / week</div>
+                                    <div class="activity-desc">Moderately active lifestyle</div>
+                                </div>
+                            </label>
+                            <label class="choice-box">
+                                <input type="radio" name="activity" value="5+" data-factor="1.725" class="sr-only">
+                                <div class="choice-card choice-card--activity">
+                                    <div class="activity-title">5 or more times / week</div>
+                                    <div class="activity-desc">Very active / daily training</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Stress Factor -->
+                    <div class="field-group">
+                        <label for="stressFactor" class="field-label">
+                            Stress Factor <span class="field-hint">(Daily mental or physiological stress level)</span>
+                        </label>
+                        <select id="stressFactor" class="select-input">
+                            <option value="low" data-multiplier="1.0" selected>Low &mdash; Calm daily routine, resting well</option>
+                            <option value="mild" data-multiplier="1.1">Mild &mdash; Normal work or study pressure</option>
+                            <option value="moderate" data-multiplier="1.2">Moderate &mdash; High workload, exam period, or minor illness</option>
+                            <option value="high" data-multiplier="1.3">High &mdash; Severe stress or recovering from major illness/surgery</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Nutritional Status & Health Conditions -->
+                <div id="step3" class="step-panel hidden">
+                    <!-- Nutritional Status -->
+                    <div class="field-group">
+                        <label for="nutritionalStatus" class="field-label">
+                            Current Nutritional Status
+                        </label>
+                        <select id="nutritionalStatus" class="select-input">
+                            <option value="normal" selected>Normal / Healthy Weight</option>
+                            <option value="underweight">Underweight (Needs weight gain support)</option>
+                            <option value="overweight">Overweight (Needs gradual weight management)</option>
+                            <option value="obese">Obese (Needs structured calorie &amp; sugar control)</option>
+                            <option value="unsure">Not sure / Auto-assess from BMI</option>
+                        </select>
+                    </div>
+
+                    <!-- Other Health Conditions -->
+                    <div class="field-group">
+                        <span class="field-label">
+                            Health Conditions <span class="field-hint">(Select all that apply)</span>
+                        </span>
+                        <div class="conditions-grid">
+                            <label class="condition-box">
+                                <input type="checkbox" name="condition" value="None" id="condNone" class="condition-checkbox">
+                                <span class="condition-text">None / Generally healthy</span>
+                            </label>
+                            <label class="condition-box">
+                                <input type="checkbox" name="condition" value="Prediabetes" class="condition-checkbox cond-item">
+                                <span class="condition-text">Prediabetes</span>
+                            </label>
+                            <label class="condition-box">
+                                <input type="checkbox" name="condition" value="Type 2 Diabetes" class="condition-checkbox cond-item">
+                                <span class="condition-text">Type 2 Diabetes</span>
+                            </label>
+                            <label class="condition-box">
+                                <input type="checkbox" name="condition" value="Type 1 Diabetes" class="condition-checkbox cond-item">
+                                <span class="condition-text">Type 1 Diabetes</span>
+                            </label>
+                            <label class="condition-box">
+                                <input type="checkbox" name="condition" value="Hypertension" class="condition-checkbox cond-item">
+                                <span class="condition-text">Hypertension (High Blood Pressure)</span>
+                            </label>
+                            <label class="condition-box">
+                                <input type="checkbox" name="condition" value="High Cholesterol" class="condition-checkbox cond-item">
+                                <span class="condition-text">High Cholesterol (Dyslipidemia)</span>
+                            </label>
+                        </div>
+
+                        <div class="notes-group">
+                            <label for="otherCondition" class="notes-label">
+                                Any other health condition or dietary note? (Optional)
+                            </label>
+                            <textarea
+                                id="otherCondition"
+                                rows="3"
+                                placeholder="e.g. Gestational diabetes, PCOS, food allergies, gastric..."
+                                class="textarea-input"
+                            ></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Footer Buttons -->
+                <div class="form-footer">
+                    <button
+                        type="button"
+                        id="prevBtn"
+                        class="btn-secondary is-invisible"
+                    >
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="nextBtn"
+                        class="btn-primary"
+                    >
+                        <span>Continue</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <button
+                        type="submit"
+                        id="submitBtn"
+                        class="btn-primary hidden"
+                    >
+                        <span>Save &amp; Go to Dashboard</span>
+                        <i class="fa-solid fa-check"></i>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- Minimal Academic Footer -->
+    <footer class="site-footer">
+        NutriPlan FYP Prototype &bull; Your profile details are stored locally for personalised nutrition estimation.
+    </footer>
+
+    <script src="/static/survey.js"></script>
+</body>
+</html>

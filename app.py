@@ -1,0 +1,855 @@
+import json
+import os
+import secret
+import urllib.request
+import joblib
+import mysql.connector
+from mysql.connector import Error
+import pandas as pd
+from flask import Flask, jsonify, render_template, request, session
+from flask_cors import CORS
+from werkzeug.security import check_password_hash, generate_password_hash
+
+GOOGLE_CLIENT_ID = "663354609898-vrkji9cn1ev6bn2urppdvriar3evqj1d.apps.googleusercontent.com"
+
+app = Flask(__name__, template_folder="templates", static_folder="static")
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
+CORS(app, supports_credentials=True)
+
+# ==========================================
+# 1. MYSQL CONFIGURATION (XAMPP / Laragon)
+# ==========================================
+DB_CONFIG = {
+    "host": "localhost",
+    "port": 3306,
+    "user": "root",
+    "password": "",
+    "database": "nutriplan_db",
+}
+
+
+def get_db_connection():
+    try:
+        return mysql.connector.connect(**DB_CONFIG)
+    except Error as err:
+        print(f"[MySQL Warning] Connection failed: {err}")
+        return None
+
+
+# ==========================================
+# 2. LOAD TRAINED ML MODELS
+# ==========================================
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODELS_DIR = os.path.join(BASE_DIR, "models")
+
+cal_model = joblib.load(os.path.join(MODELS_DIR, "nutriplan_calorie_model.pkl"))
+food_model = joblib.load(os.path.join(MODELS_DIR, "nutriplan_food_suitability_model.pkl"))
+benchmarks_df = pd.read_csv(
+    os.path.join(MODELS_DIR, "diabetic_meal_benchmarks.csv"),
+    index_col="Meal",
+)
+
+catalog_path = os.path.join(MODELS_DIR, "food_catalog.csv")
+food_catalog_df = pd.read_csv(catalog_path) if os.path.exists(catalog_path) else None
+
+meta_path = os.path.join(MODELS_DIR, "imputation_meta.joblib")
+imputation_meta = joblib.load(meta_path) if os.path.exists(meta_path) else {}
+FIBER_CONTENT_MEDIAN = float(imputation_meta.get("fiber_content_median", 4.0))
+
+VALID_ACTIVITIES = {
+    "sedentary",
+    "lightly active",
+    "moderately active",
+    "very active",
+    "extra active",
+}
+
+STRESS_MULTIPLIERS = {
+    "low": 1.0,
+    "moderate": 1.05,
+    "high": 1.10,
+    "very high": 1.15,
+}
+
+CALORIE_FEATURES = ["age", "weight_kg", "height_cm", "BMI", "BMR", "gender", "activity_level"]
+FOOD_FEATURES = [
+    "Glycemic Index",
+    "Calories",
+    "Carbohydrates",
+    "Protein",
+    "Fat",
+    "Fiber Content",
+    "Net_Carbs",
+    "Glycemic_Load",
+    "Sodium Content",
+    "Potassium Content",
+    "Magnesium Content",
+    "Calcium Content",
+]
+
+
+def map_activity_factor_to_label(val) -> str:
+    s = str(val).strip().lower()
+    if s in VALID_ACTIVITIES:
+        return s
+    try:
+        num = float(s)
+        if num <= 1.25:
+            return "sedentary"
+        if num <= 1.45:
+            return "lightly active"
+        if num <= 1.65:
+            return "moderately active"
+        return "very active"
+    except ValueError:
+        return "lightly active"
+
+
+def resolve_stress_factor(data: dict) -> tuple[str, float]:
+    raw_label = str(data.get("stress", "moderate")).strip().lower()
+    label_map = {
+        "low": "Low",
+        "moderate": "Moderate",
+        "high": "High",
+        "very high": "Very High",
+    }
+    label = label_map.get(raw_label, "Moderate")
+    if "stress_factor" in data and data["stress_factor"] not in (None, ""):
+        try:
+            factor = float(data["stress_factor"])
+            return label, max(0.85, min(1.30, factor))
+        except (TypeError, ValueError):
+            pass
+    return label, STRESS_MULTIPLIERS[label.lower()]
+
+
+def calculate_bmi(weight_kg: float, height_cm: float) -> float:
+    height_m = height_cm / 100.0
+    return float(weight_kg / (height_m ** 2))
+
+
+def calculate_bmr(weight_kg: float, height_cm: float, age: float, gender: str) -> float:
+    g = str(gender).strip().lower()
+    base = 10.0 * weight_kg + 6.25 * height_cm - 5.0 * age
+    return float(base + 5.0) if g == "male" else float(base - 161.0)
+
+
+def classify_glycemic_load(gl: float) -> dict:
+    val = float(gl)
+    if val <= 10.0:
+        level, color = "Low", "green"
+    elif val < 20.0:
+        level, color = "Medium", "amber"
+    else:
+        level, color = "High", "red"
+    slider_pct = max(0.0, min(100.0, (val / 45.0) * 100.0))
+    return {"level": level, "color": color, "slider_pct": round(slider_pct, 1)}
+
+ACTIVITY_MULTIPLIERS = {
+    "sedentary": 1.20,
+    "lightly active": 1.375,
+    "moderately active": 1.55,
+    "very active": 1.725,
+}
+
+def run_ml_calorie_prediction(data: dict) -> dict:
+    age = float(data.get("age", 32))
+    weight_kg = float(data.get("weight_kg", 72.0))
+    height_cm = float(data.get("height_cm", 168.0))
+    gender = str(data.get("gender", "female")).strip().lower()
+    if gender not in {"male", "female"}:
+        gender = "female"
+
+    activity_level = map_activity_factor_to_label(data.get("activity_level", "lightly active"))
+    goal = str(data.get("goal", "maintain")).strip().lower()
+    stress_label, stress_factor = resolve_stress_factor(data)
+
+    bmi = calculate_bmi(weight_kg, height_cm)
+    bmr = calculate_bmr(weight_kg, height_cm, age, gender)
+
+    user_df = pd.DataFrame(
+        [
+            {
+                "age": age,
+                "weight_kg": weight_kg,
+                "height_cm": height_cm,
+                "BMI": bmi,
+                "BMR": bmr,
+                "gender": gender,
+                "activity_level": activity_level,
+            }
+        ]
+    )[CALORIE_FEATURES]
+
+    activity_mult = ACTIVITY_MULTIPLIERS.get(activity_level, 1.375)
+    formula_calories = bmr * activity_mult * stress_factor
+    ml_calories = float(cal_model.predict(user_df)[0]) * stress_factor
+    pred_calories = ml_calories if ml_calories >= bmr * 1.15 else formula_calories
+
+    if goal == "lose":
+        pred_calories *= 0.85
+    elif goal == "gain":
+        pred_calories *= 1.10
+
+    carb_ratio = 0.40 if goal == "diabetes" else 0.45
+    protein_ratio = 0.30 if goal == "diabetes" else 0.25
+    fat_ratio = 0.30
+
+    return {
+        "bmi": round(bmi, 1),
+        "bmr": round(bmr),
+        "activity_level": activity_level,
+        "stress": stress_label,
+        "stress_factor": stress_factor,
+        "goal": goal,
+        "targets": {
+            "calories": round(pred_calories),
+            "protein": round((pred_calories * protein_ratio) / 4.0),
+            "carbs": round((pred_calories * carb_ratio) / 4.0),
+            "fat": round((pred_calories * fat_ratio) / 9.0),
+            "fibre": round((pred_calories / 1000.0) * 14.0),
+            "sugarLimit": 25,
+        },
+    }
+
+
+def _parse_meal_num(meal_input: dict, key: str, default: float) -> float:
+    raw = meal_input.get(key, default)
+    if raw is None or raw == "":
+        return default
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return default
+
+
+def nutriplan_merged_pipeline(
+    user_input: dict,
+    meal_input: dict,
+    meal_type: str = "Lunch",
+    cal_model_obj=cal_model,
+    food_model_obj=food_model,
+    benchmarks: pd.DataFrame = benchmarks_df,
+    food_catalog: pd.DataFrame | None = food_catalog_df,
+    fiber_median: float = FIBER_CONTENT_MEDIAN,
+) -> dict:
+    calories = _parse_meal_num(meal_input, "Calories", 400.0)
+    carbs = _parse_meal_num(meal_input, "Carbs", 45.0)
+    protein = _parse_meal_num(meal_input, "Protein", 15.0)
+    fat = _parse_meal_num(meal_input, "Fat", 10.0)
+    fiber = _parse_meal_num(meal_input, "Fiber", fiber_median)
+    gi = _parse_meal_num(meal_input, "Glycemic_Index", 55.0)
+    sodium = _parse_meal_num(meal_input, "Sodium", 300.0)
+    potassium = _parse_meal_num(meal_input, "Potassium", 200.0)
+    magnesium = _parse_meal_num(meal_input, "Magnesium", 30.0)
+    calcium = _parse_meal_num(meal_input, "Calcium", 50.0)
+
+    net_carbs = max(0.0, carbs - fiber)
+    glycemic_load = (gi * net_carbs) / 100.0
+    gl_band = classify_glycemic_load(glycemic_load)
+
+    food_df = pd.DataFrame(
+        [
+            {
+                "Glycemic Index": gi,
+                "Calories": calories,
+                "Carbohydrates": carbs,
+                "Protein": protein,
+                "Fat": fat,
+                "Fiber Content": fiber,
+                "Net_Carbs": net_carbs,
+                "Glycemic_Load": glycemic_load,
+                "Sodium Content": sodium,
+                "Potassium Content": potassium,
+                "Magnesium Content": magnesium,
+                "Calcium Content": calcium,
+            }
+        ]
+    )[FOOD_FEATURES]
+
+    suitable_flag = int(food_model_obj.predict(food_df)[0])
+    if hasattr(food_model_obj, "predict_proba"):
+        proba_arr = food_model_obj.predict_proba(food_df)[0]
+        if hasattr(food_model_obj, "classes_") and 1 in list(food_model_obj.classes_):
+            pos_idx = list(food_model_obj.classes_).index(1)
+            suitable_prob = float(proba_arr[pos_idx])
+        else:
+            suitable_prob = float(proba_arr[-1])
+    else:
+        suitable_prob = float(suitable_flag)
+
+    mtype = meal_type if meal_type in benchmarks.index else benchmarks.index[0]
+    bench = benchmarks.loc[mtype]
+
+    reduce_items = []
+    add_items = []
+    warnings = []
+
+    if carbs > bench["Carbs"]:
+        reduce_items.append(f"Carbohydrates by ~{carbs - bench['Carbs']:.1f}g (benchmark: {bench['Carbs']:.1f}g)")
+        warnings.append(f"Carbs exceed {mtype} diabetic benchmark ({bench['Carbs']:.1f}g).")
+    if gi > 55:
+        reduce_items.append(f"High-GI foods (current GI: {gi:.0f}; aim for Low GI <= 55)")
+        warnings.append(f"Glycemic Index is {gi:.0f} (> 55).")
+    if gl_band["level"] != "Low":
+        warnings.append(f"Glycemic Load is {gl_band['level']} ({glycemic_load:.1f}).")
+    if fiber < bench["Fiber"]:
+        add_items.append(f"Dietary fibre by +{bench['Fiber'] - fiber:.1f}g (ulam, vegetables, oats)")
+    if protein < bench["Protein"]:
+        add_items.append(f"Lean protein by +{bench['Protein'] - protein:.1f}g (fish, eggs, tofu)")
+
+    # QA guard: class 0 had low recall in Colab, so pair ML suitability with GL band & benchmark warnings
+    effective_suitable = bool(suitable_flag == 1) and gl_band["level"] != "High" and len(warnings) == 0
+
+    catalog_match = None
+    food_name = meal_input.get("food_name", "Logged Meal")
+    if food_catalog is not None and food_name:
+        key = str(food_name).strip().lower()
+        if "food_key" in food_catalog.columns:
+            matches = food_catalog[food_catalog["food_key"] == key]
+        elif "Food Name" in food_catalog.columns:
+            matches = food_catalog[food_catalog["Food Name"].astype(str).str.lower().str.strip() == key]
+        else:
+            matches = pd.DataFrame()
+        if not matches.empty:
+            row = matches.iloc[0]
+            catalog_match = {
+                "matched_food": row.get("Food Name", food_name),
+                "category": row.get("category", "General / Diabetes Food"),
+                "iron_mg": round(float(row["iron"]), 2) if "iron" in row and pd.notna(row["iron"]) else None,
+                "vitamin_c_mg": round(float(row["vitamin_c"]), 2) if "vitamin_c" in row and pd.notna(row["vitamin_c"]) else None,
+            }
+
+    target_summary = run_ml_calorie_prediction(user_input) if user_input else None
+
+    return {
+        "user_metrics": target_summary,
+        "meal_metrics": {
+            "food_name": food_name,
+            "net_carbs_g": round(net_carbs, 1),
+            "glycemic_load": round(glycemic_load, 1),
+            "gl_level": gl_band["level"],
+            "gl_color": gl_band["color"],
+            "gl_slider_pct": gl_band["slider_pct"],
+        },
+        "ml_suitability": {
+            "diabetes_suitable": effective_suitable,
+            "ml_raw_suitable": bool(suitable_flag == 1),
+            "confidence_pct": round(suitable_prob * 100.0, 1),
+            "warnings": warnings,
+        },
+        "recommendations": {
+            "reduce": reduce_items if reduce_items else ["None — within target limits"],
+            "add": add_items if add_items else ["None — meets target fibre and protein"],
+        },
+        "catalog_match": catalog_match,
+    }
+
+
+def run_ml_food_suitability(meal_input: dict, meal_type: str = "Lunch", user_input: dict | None = None) -> dict:
+    merged = nutriplan_merged_pipeline(
+        user_input=user_input or {},
+        meal_input=meal_input,
+        meal_type=meal_type,
+    )
+    return {
+        "food_name": merged["meal_metrics"]["food_name"],
+        "net_carbs_g": merged["meal_metrics"]["net_carbs_g"],
+        "glycemic_load": merged["meal_metrics"]["glycemic_load"],
+        "gl_level": merged["meal_metrics"]["gl_level"],
+        "gl_color": merged["meal_metrics"]["gl_color"],
+        "gl_slider_pct": merged["meal_metrics"]["gl_slider_pct"],
+        "diabetes_suitable": merged["ml_suitability"]["diabetes_suitable"],
+        "ml_raw_suitable": merged["ml_suitability"]["ml_raw_suitable"],
+        "confidence_pct": merged["ml_suitability"]["confidence_pct"],
+        "warnings": merged["ml_suitability"]["warnings"],
+        "reduce": merged["recommendations"]["reduce"],
+        "add": merged["recommendations"]["add"],
+        "meal_metrics": merged["meal_metrics"],
+        "ml_suitability": merged["ml_suitability"],
+        "recommendations": merged["recommendations"],
+        "catalog_match": merged["catalog_match"],
+    }
+
+
+# ==========================================
+# 3. HTML PAGE ROUTES
+# ==========================================
+@app.route("/")
+@app.route("/homepage.html")
+def homepage():
+    return render_template("homepage.html")
+
+
+@app.route("/login")
+@app.route("/login.html")
+def login_page():
+    return render_template("login.html")
+
+
+@app.route("/survey")
+@app.route("/survey.html")
+def survey_page():
+    return render_template("survey.html")
+
+
+@app.route("/dashboard")
+@app.route("/dashboard.html")
+def dashboard_page():
+    return render_template("dashboard.html")
+
+
+@app.route("/calculator")
+@app.route("/calculator.html")
+def calculator_page():
+    return render_template("calculator.html")
+
+
+@app.route("/meal-planner")
+@app.route("/meal_planner.html")
+def meal_planner_page():
+    return render_template("meal_planner.html")
+
+
+@app.route("/info")
+@app.route("/info.html")
+def info_page():
+    return render_template("info.html")
+
+
+@app.route("/formula")
+@app.route("/formula.html")
+def formula_page():
+    return render_template("formula.html")
+
+
+@app.route("/profile")
+@app.route("/profile.html")
+def profile_page():
+    return render_template("profile.html")
+
+
+# ==========================================
+# 4. AUTH API ROUTES
+# ==========================================
+@app.route("/api/signup", methods=["POST"])
+def api_signup():
+    data = request.get_json(force=True)
+    name = str(data.get("name", "")).strip()
+    email = str(data.get("email", "")).strip().lower()
+    password = str(data.get("password", ""))
+    provider = str(data.get("provider", "email")).strip().lower()
+
+    if not name or not email:
+        return jsonify({"success": False, "error": "Name and email are required."}), 400
+    if provider == "email" and len(password) < 6:
+        return jsonify({"success": False, "error": "Password must be at least 6 characters."}), 400
+
+    conn = get_db_connection()
+    if conn is None:
+        return jsonify({"success": False, "error": "Cannot connect to MySQL database."}), 500
+
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("SELECT user_id FROM users WHERE email = %s", (email,))
+        if cursor.fetchone():
+            return jsonify({"success": False, "error": "Email already registered."}), 409
+
+        pw_hash = generate_password_hash(password) if password else None
+        cursor.execute(
+            "INSERT INTO users (full_name, email, password_hash, auth_provider) VALUES (%s, %s, %s, %s)",
+            (name, email, pw_hash, provider),
+        )
+        conn.commit()
+        user_id = cursor.lastrowid
+        session.clear()
+        session["user_id"] = user_id
+
+        return jsonify(
+            {
+                "success": True,
+                "user": {"user_id": user_id, "name": name, "email": email, "method": provider},
+            }
+        )
+    finally:
+        cursor.close()
+        conn.close()
+
+
+@app.route("/api/login", methods=["POST"])
+def api_login():
+    data = request.get_json(force=True)
+    email = str(data.get("email", "")).strip().lower()
+    password = str(data.get("password", ""))
+
+    if not email:
+        return jsonify({"success": False, "error": "Email is required."}), 400
+
+    conn = get_db_connection()
+    if conn is None:
+        return jsonify({"success": False, "error": "Cannot connect to MySQL database."}), 500
+
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+        user = cursor.fetchone()
+
+        if not user:
+            return jsonify({"success": False, "error": "No account found with this email."}), 404
+
+        if user["password_hash"] and not check_password_hash(user["password_hash"], password):
+            return jsonify({"success": False, "error": "Incorrect password."}), 401
+
+        session.clear()
+        session["user_id"] = user["user_id"]
+        return jsonify(
+            {
+                "success": True,
+                "user": {
+                    "user_id": user["user_id"],
+                    "name": user["full_name"],
+                    "email": user["email"],
+                    "method": user["auth_provider"] or "email",
+                },
+            }
+        )
+    finally:
+        cursor.close()
+        conn.close()
+
+
+@app.route("/api/auth/google", methods=["POST"])
+def api_auth_google():
+    data = request.get_json(force=True)
+    mode = str(data.get("mode", "login")).strip().lower()
+    access_token = data.get("access_token")
+    if not access_token:
+        return jsonify({"success": False, "error": "Missing Google access token."}), 400
+
+    try:
+        req = urllib.request.Request(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            userinfo = json.loads(resp.read().decode())
+        email = str(userinfo.get("email", "")).strip().lower()
+        name = (
+            str(userinfo.get("name", "")).strip()
+            or (email.split("@")[0].title() if email else "Google User")
+        )
+    except Exception:
+        return jsonify({"success": False, "error": "Invalid Google access token."}), 401
+
+    if not email:
+        return jsonify({"success": False, "error": "Google account email not found."}), 400
+
+    conn = get_db_connection()
+    if conn is None:
+        return jsonify({"success": False, "error": "Cannot connect to MySQL database."}), 500
+
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+        user = cursor.fetchone()
+
+        if user:
+            if mode == "signup":
+                return jsonify({"success": False, "error": "Email already registered. Please log in instead."}), 409
+
+            is_new_user = False
+            user_obj = {
+                "user_id": user["user_id"],
+                "name": user["full_name"],
+                "email": user["email"],
+                "method": user["auth_provider"] or "google",
+            }
+        else:
+            is_new_user = True
+            cursor.execute(
+                "INSERT INTO users (full_name, email, password_hash, auth_provider) VALUES (%s, %s, %s, %s)",
+                (name, email, None, "google"),
+            )
+            conn.commit()
+            user_obj = {
+                "user_id": cursor.lastrowid,
+                "name": name,
+                "email": email,
+                "method": "google",
+            }
+
+        session["user_id"] = user_obj["user_id"]
+        return jsonify({"success": True, "is_new_user": is_new_user, "user": user_obj})
+    finally:
+        cursor.close()
+        conn.close()
+
+
+@app.route("/api/logout", methods=["POST"])
+def api_logout():
+    session.clear()
+    return jsonify({"success": True})
+
+
+@app.route("/api/me", methods=["GET"])
+def api_me():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"authenticated": False, "user": None})
+
+    conn = get_db_connection()
+    if conn is None:
+        return jsonify({"authenticated": False, "user": None})
+
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT user_id, full_name, email, auth_provider FROM users WHERE user_id = %s",
+            (user_id,),
+        )
+        user = cursor.fetchone()
+        if not user:
+            return jsonify({"authenticated": False, "user": None})
+
+        return jsonify(
+            {
+                "authenticated": True,
+                "user": {
+                    "user_id": user["user_id"],
+                    "name": user["full_name"],
+                    "email": user["email"],
+                    "method": user["auth_provider"] or "email",
+                },
+            }
+        )
+    finally:
+        cursor.close()
+        conn.close()
+
+
+# ==========================================
+# 5. ML PREDICTION, TARGET HISTORY & MEAL LOG API ROUTES
+# ==========================================
+@app.route("/api/predict-targets", methods=["POST"])
+def api_predict_targets():
+    data = request.get_json(force=True)
+    ml_res = run_ml_calorie_prediction(data)
+    t = ml_res["targets"]
+
+    conn = get_db_connection()
+    db_saved = False
+    if conn is not None:
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                """
+                INSERT INTO user_targets
+                (user_id, age, gender, height_cm, weight_kg, activity_level, goal, diabetes_aware,
+                 bmi, bmr_kcal, target_calories_kcal, carbs_g, protein_g, fat_g, fiber_g, sugar_limit_g)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    session.get("user_id"),
+                    int(float(data.get("age", 32))),
+                    str(data.get("gender", "female")),
+                    float(data.get("height_cm", 168)),
+                    float(data.get("weight_kg", 72)),
+                    ml_res["activity_level"],
+                    ml_res["goal"],
+                    1,
+                    ml_res["bmi"],
+                    ml_res["bmr"],
+                    t["calories"],
+                    t["carbs"],
+                    t["protein"],
+                    t["fat"],
+                    t["fibre"],
+                    t["sugarLimit"],
+                ),
+            )
+            conn.commit()
+            db_saved = True
+        except Error as err:
+            print(f"[MySQL Error] {err}")
+        finally:
+            cursor.close()
+            conn.close()
+
+    return jsonify({"success": True, "db_saved": db_saved, **ml_res})
+
+
+@app.route("/api/target-history", methods=["GET"])
+def api_target_history():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"success": True, "history": []})
+
+    conn = get_db_connection()
+    if conn is None:
+        return jsonify({"success": False, "history": []})
+
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT * FROM user_targets
+            WHERE user_id = %s
+            ORDER BY target_id DESC
+            LIMIT 10
+            """,
+            (user_id,),
+        )
+        rows = cursor.fetchall()
+        history = []
+        for r in rows:
+            history.append(
+                {
+                    "id": r.get("target_id"),
+                    "savedAt": str(r.get("created_at") or ""),
+                    "age": r.get("age"),
+                    "gender": r.get("gender"),
+                    "height_cm": r.get("height_cm"),
+                    "weight_kg": r.get("weight_kg"),
+                    "activity_level": r.get("activity_level"),
+                    "stress": r.get("stress") or "Moderate",
+                    "goal": r.get("goal"),
+                    "bmi": r.get("bmi"),
+                    "bmr": r.get("bmr_kcal"),
+                    "targets": {
+                        "calories": r.get("target_calories_kcal"),
+                        "protein": r.get("protein_g"),
+                        "carbs": r.get("carbs_g"),
+                        "fat": r.get("fat_g"),
+                        "fibre": r.get("fiber_g"),
+                        "sugarLimit": r.get("sugar_limit_g") or 25,
+                    },
+                }
+            )
+        return jsonify({"success": True, "history": history})
+    finally:
+        cursor.close()
+        conn.close()
+
+@app.route("/api/target-history", methods=["DELETE"])
+def api_delete_target_history():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "error": "Not authenticated."}), 401
+
+    conn = get_db_connection()
+    if conn is None:
+        return jsonify({"success": False, "error": "Cannot connect to MySQL database."}), 500
+
+    cursor = conn.cursor()
+    try:
+        cursor.execute("DELETE FROM user_targets WHERE user_id = %s", (user_id,))
+        conn.commit()
+        deleted_rows = cursor.rowcount
+        return jsonify({"success": True, "deleted": deleted_rows})
+    except Error as err:
+        print(f"[MySQL Delete Error] {err}")
+        return jsonify({"success": False, "error": "Failed to clear target history."}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+@app.route("/api/target-history/<int:target_id>", methods=["DELETE"])
+def api_delete_target_history_item(target_id: int):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "error": "Not authenticated."}), 401
+
+    conn = get_db_connection()
+    if conn is None:
+        return jsonify({"success": False, "error": "Cannot connect to MySQL database."}), 500
+
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "DELETE FROM user_targets WHERE target_id = %s AND user_id = %s",
+            (target_id, user_id),
+        )
+        conn.commit()
+        return jsonify({"success": True, "deleted": cursor.rowcount})
+    except Error as err:
+        print(f"[MySQL Delete Item Error] {err}")
+        return jsonify({"success": False, "error": "Failed to delete history item."}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+@app.route("/api/analyze-meal", methods=["POST"])
+def api_analyze_meal():
+    data = request.get_json(force=True)
+    meal_input = data.get("meal_input", {})
+    meal_type = data.get("meal_type", "Lunch")
+    user_input = data.get("user_input", {})
+
+    merged = nutriplan_merged_pipeline(
+        user_input=user_input,
+        meal_input=meal_input,
+        meal_type=meal_type,
+    )
+    ml_meal = run_ml_food_suitability(meal_input, meal_type, user_input=user_input)
+
+    calories_val = _parse_meal_num(meal_input, "Calories", 0.0)
+    carbs_val = _parse_meal_num(meal_input, "Carbs", 0.0)
+    protein_val = _parse_meal_num(meal_input, "Protein", 0.0)
+    fat_val = _parse_meal_num(meal_input, "Fat", 0.0)
+    fiber_val = _parse_meal_num(meal_input, "Fiber", 0.0)
+    gi_val = _parse_meal_num(meal_input, "Glycemic_Index", 55.0)
+
+    conn = get_db_connection()
+    db_saved = False
+    if conn is not None:
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                """
+                INSERT INTO meal_logs
+                (user_id, meal_type, food_name, calories, carbs_g, protein_g, fat_g, fiber_g,
+                 glycemic_index, net_carbs_g, glycemic_load, diabetes_suitable,
+                 suitability_confidence_pct, reduce_advice, add_advice)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    session.get("user_id"),
+                    meal_type,
+                    ml_meal["food_name"],
+                    calories_val,
+                    carbs_val,
+                    protein_val,
+                    fat_val,
+                    fiber_val,
+                    gi_val,
+                    ml_meal["net_carbs_g"],
+                    ml_meal["glycemic_load"],
+                    1 if ml_meal["diabetes_suitable"] else 0,
+                    ml_meal["confidence_pct"],
+                    "; ".join(ml_meal["reduce"]),
+                    "; ".join(ml_meal["add"]),
+                ),
+            )
+            conn.commit()
+            db_saved = True
+        except Error as err:
+            print(f"[MySQL Meal Log Error] {err}")
+        finally:
+            cursor.close()
+            conn.close()
+
+    return jsonify(
+        {
+            "success": True,
+            "db_saved": db_saved,
+            "analysis": ml_meal,
+            "meal_metrics": merged["meal_metrics"],
+            "recommendations": merged["recommendations"],
+            "ml_suitability": merged["ml_suitability"],
+            "catalog_match": merged["catalog_match"],
+        }
+    )
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=True)

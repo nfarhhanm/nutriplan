@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriPlan - Personalised Nutrition for a Healthier You</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/homepage.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <!-- Brand Logo -->
+            <a href="#home" class="brand-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <span class="logo-text">Nutri<span>Plan</span></span>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="desktop-nav">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#info">Info</a>
+                <a href="#team">Our Team</a>
+                <a href="#contact">Contact Us</a>
+            </nav>
+
+            <!-- Desktop Auth Buttons -->
+            <!-- In homepage.html header auth-buttons -->
+            <div class="auth-buttons">
+                <a href="/login.html" class="btn-text">Log In</a>
+                <a href="/login.html?mode=signup" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Drawer -->
+        <div id="mobileMenu" class="mobile-menu hidden">
+            <a href="#home" class="mobile-link">Home</a>
+            <a href="#about" class="mobile-link">About</a>
+            <a href="#info" class="mobile-link">Info</a>
+            <a href="#team" class="mobile-link">Our Team</a>
+            <a href="#contact" class="mobile-link">Contact Us</a>
+            <div class="mobile-auth">
+                <a href="/login.html" class="btn-text">Log In</a>
+                <a href="/login.html?mode=signup" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero-section container">
+            <div class="hero-grid">
+                
+                <!-- Left Text Content -->
+                <div class="hero-content">
+                    <h1 class="hero-title serif-title">
+                        Personalised nutrition for a <span class="italic-accent">healthier you.</span>
+                    </h1>
+
+                    <p class="hero-subtitle">
+                        Understand your daily energy needs and get balanced macronutrient targets designed with diabetes and sugar awareness in mind.
+                    </p>
+
+                    <div class="hero-cta">
+                        <a href="#calculator" class="btn btn-primary">
+                            Calculate My Macros <i class="fa-solid fa-arrow-right icon-xs"></i>
+                        </a>
+                        <a href="#about" class="btn btn-white">
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Interactive Graphic / Live Preview Card -->
+                <div class="hero-visual">
+                    <div class="targets-card">
+                        <div class="targets-header">
+                            <span class="eyebrow-muted">Nutrient Overview</span>
+                            <h3>Today's Targets</h3>
+                        </div>
+
+                        <!-- Energy Box -->
+                        <div class="energy-box">
+                            <div>
+                                <span class="energy-label">Your daily target</span>
+                                <div class="energy-value" id="heroCalDisplay">2,040 <span>kcal</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Live Macro Progress Bars -->
+                        <div class="macro-bars">
+                            <div class="macro-item">
+                                <div class="macro-labels">
+                                    <span>Protein</span>
+                                    <span class="macro-val" id="heroProDisplay">90g</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill bg-emerald" style="width: 75%"></div>
+                                </div>
+                            </div>
+
+                            <div class="macro-item">
+                                <div class="macro-labels">
+                                    <span>Carbohydrates</span>
+                                    <span class="macro-val" id="heroCarbDisplay">230g</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill bg-amber" style="width: 60%"></div>
+                                </div>
+                            </div>
+
+                            <div class="macro-item">
+                                <div class="macro-labels">
+                                    <span>Fat</span>
+                                    <span class="macro-val" id="heroFatDisplay">61g</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill bg-amber-dark" style="width: 50%"></div>
+                                </div>
+                            </div>
+
+                            <div class="macro-item">
+                                <div class="macro-labels">
+                                    <span>Fibre</span>
+                                    <span class="macro-val" id="heroFibDisplay">30g</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill bg-sage" style="width: 85%"></div>
+                                </div>
+                            </div>
+
+                            <div class="macro-item">
+                                <div class="macro-labels">
+                                    <span>Sugar</span>
+                                    <span class="macro-val" id="heroSugDisplay">&le; 25g</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill bg-rose" style="width: 40%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="decorative-blur"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section: Why NutriPlan -->
+        <section class="why-section">
+            <div class="container">
+                <div class="section-header centered">
+                    <span class="eyebrow">Why NutriPlan?</span>
+                    <h2 class="section-title serif-title">
+                        The numbers you need, made easier to understand.
+                    </h2>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <h3>Personalised Energy Intake</h3>
+                        <p>Estimate your daily energy needs from your body, lifestyle, and goals accurately.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Macro Targets</h3>
+                        <p>Get clear daily targets for protein, carbohydrates, fat, fibre, and sugar.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Diabetes-conscious</h3>
+                        <p>Built with sugar awareness and balanced nutrition at the centre.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Simple Education</h3>
+                        <p>Understand the why behind every target with jargon-free guidance.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Interactive TDEE & Macro Calculator -->
+        <section id="calculator" class="calculator-section container">
+            <div class="calculator-grid">
+                
+                <!-- Left Title Content -->
+                <div class="calc-info">
+                    <div>
+                        <span class="eyebrow">PERSONALISED CALCULATOR</span>
+                        <h2 class="section-title serif-title">
+                            Let's find your daily nutrition targets.
+                        </h2>
+                    </div>
+
+                    <p class="body-text">
+                        Tell us a little about yourself. We'll use these details to estimate your Total Daily Energy Expenditure and suggested macros.
+                    </p>
+
+                    <!-- Food Quick-Log Simulator -->
+                    <div class="quick-log-box">
+                        <h4>
+                            <i class="fa-solid fa-utensils text-sage"></i> Malaysian Food Quick Log
+                        </h4>
+                        <div class="quick-log-grid">
+                            <button type="button" onclick="logMeal(450, 12, 60, 18, 4, 8, 'Nasi Lemak Biasa')" class="meal-btn">
+                                <span class="meal-name">Nasi Lemak</span>
+                                <span class="meal-meta">450 kcal | 60g Carb</span>
+                            </button>
+                            <button type="button" onclick="logMeal(350, 22, 30, 14, 3, 2, 'Roti Canai')" class="meal-btn">
+                                <span class="meal-name">Roti Canai</span>
+                                <span class="meal-meta">350 kcal | 30g Carb</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Form Calculator Card -->
+                <div class="calc-card">
+                    <form id="calcForm" onsubmit="calculateMacroTargets(event)">
+                        
+                        <!-- Step 01: About You -->
+                        <div class="form-group-section">
+                            <h3 class="form-subheading">Your Information</h3>
+
+                            <div class="form-row-2">
+                                <div class="form-field">
+                                    <label for="inputAge">Age</label>
+                                    <input type="number" id="inputAge" value="32" min="15" max="100" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="inputSex">Sex used for calculation</label>
+                                    <select id="inputSex">
+                                        <option value="female" selected>Female</option>
+                                        <option value="male">Male</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div class="form-field">
+                                    <label for="inputHeight">Height (cm)</label>
+                                    <input type="number" id="inputHeight" value="168" min="100" max="230" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="inputWeight">Weight (kg)</label>
+                                    <input type="number" id="inputWeight" value="72" min="30" max="250" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 02: Your Lifestyle -->
+                        <div class="form-group-section divider-top">
+                            <h3 class="form-subheading">Your Lifestyle</h3>
+
+                            <div class="form-field">
+                                <label for="inputActivity">Activity level</label>
+                                <select id="inputActivity">
+                                    <option value="1.2">Sedentary (desk job, little exercise)</option>
+                                    <option value="1.375" selected>Lightly active (1–3 days/week)</option>
+                                    <option value="1.55">Moderately active (3–5 days/week)</option>
+                                    <option value="1.725">Very active (6–7 days/week)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="inputGoal">Your current goal</label>
+                                <select id="inputGoal">
+                                    <option value="maintain" selected>Maintain my weight</option>
+                                    <option value="lose">Gradual weight loss (-15%)</option>
+                                    <option value="gain">Muscle gain / Weight build (+10%)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-full">
+                            Calculate My Targets <i class="fa-solid fa-arrow-right icon-xs"></i>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section: About NutriPlan & Dual Info -->
+        <section id="about" class="about-section">
+            <div class="container about-wrapper">
+                
+                <!-- About Split Banner -->
+                <div class="about-grid">
+                    <div class="about-image-col">
+                        <div class="image-frame">
+                            <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80" alt="Healthy Nutritious Salad">
+                        </div>
+                    </div>
+
+                    <div class="about-text-col">
+                        <span class="eyebrow">ABOUT NUTRIPLAN</span>
+                        <h2 class="section-title serif-title">
+                            Nutrition should feel supportive, not overwhelming.
+                        </h2>
+                        <p class="body-text">
+                            NutriPlan aims to make everyday nutrition planning simpler for people managing sugar levels and diabetes awareness.
+                        </p>
+                        <p class="body-text">
+                            Our research objective is to provide an accessible starting point for informed dietary choices tailored to local Malaysian meals and lifestyle habits.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Info (Dual Section Tabs: Diabetes & Macronutrients) -->
+                <div id="info" class="info-subsection">
+                    <div class="section-header centered">
+                        <span class="eyebrow">INFO</span>
+                        <h2 class="section-title serif-title">
+                            Education & Research Guides
+                        </h2>
+                        <p class="body-text">
+                            Switch between Diabetes Awareness and Macronutrients to explore evidence-informed guidance.
+                        </p>
+
+                        <!-- Tab Toggle Buttons -->
+                        <div class="tab-switcher">
+                            <button id="tabDiabetesBtn" onclick="switchInfoTab('diabetes')" class="tab-btn active">
+                                Diabetes Information
+                            </button>
+                            <button id="tabMacroBtn" onclick="switchInfoTab('macros')" class="tab-btn">
+                                Macronutrients & Sugar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 1: Diabetes Information Section -->
+                    <div id="tabDiabetesContent" class="tab-panel">
+                        <div class="diabetes-grid">
+                            <div class="info-card">
+                                <h3>Glycemic Index (GI)</h3>
+                                <p>Low-GI foods like brown rice and lentils release glucose gradually, preventing sharp blood sugar spikes compared to refined white rice.</p>
+                            </div>
+
+                            <div class="info-card">
+                                <h3>Suku Suku Separuh</h3>
+                                <p>Malaysia's Healthy Plate method: ¼ carbohydrates, ¼ lean protein, and ½ vegetables and fruits to maintain steady glycemic response.</p>
+                            </div>
+
+                            <div class="info-card">
+                                <h3>Managing Hidden Sugars</h3>
+                                <p>Popular Malaysian drinks like Teh Tarik or Kopi Kurang Manis can contain up to 20g of added sugar per cup. Swap for unsweetened options.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: Macronutrients Section -->
+                    <div id="tabMacrosContent" class="tab-panel hidden">
+                        <div class="macros-grid">
+                            <div class="macro-card">
+                                <div>
+                                    <h3>Protein</h3>
+                                    <p>Supports muscle, repair, and helps you feel satisfied after meals.</p>
+                                </div>
+                                <button onclick="openNutrientModal('Protein', 'Protein stabilizes blood sugar by slowing down digestion. Good Malaysian sources include ikan kembung, tofu, tempeh, eggs, and chicken breast.')" class="link-btn">
+                                    Learn more <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+
+                            <div class="macro-card">
+                                <div>
+                                    <h3>Carbohydrates</h3>
+                                    <p>Your body's main energy source. Quality and portion both matter.</p>
+                                </div>
+                                <button onclick="openNutrientModal('Carbohydrates', 'Complex carbohydrates with low glycemic index release energy gradually without drastic glucose spikes.')" class="link-btn">
+                                    Learn more <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+
+                            <div class="macro-card">
+                                <div>
+                                    <h3>Fat</h3>
+                                    <p>Essential for hormones, cells, and absorbing key vitamins.</p>
+                                </div>
+                                <button onclick="openNutrientModal('Fat', 'Focus on healthy unsaturated fats like nuts, seeds, olive oil, and avocado to support heart health.')" class="link-btn">
+                                    Learn more <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+
+                            <div class="macro-card">
+                                <div>
+                                    <h3>Fibre</h3>
+                                    <p>Supports digestion and can help steady blood glucose responses.</p>
+                                </div>
+                                <button onclick="openNutrientModal('Fibre', 'Fibre cannot be digested by the body, meaning it does not raise blood sugar levels.')" class="link-btn">
+                                    Learn more <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+
+                            <div class="macro-card">
+                                <div>
+                                    <h3>Sugar</h3>
+                                    <p>Learn how free sugars fit into your day without fear or confusion.</p>
+                                </div>
+                                <button onclick="openNutrientModal('Sugar', 'Limiting added sugar to less than 25g daily prevents sudden hyperglycemia and aids weight management.')" class="link-btn">
+                                    Learn more <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section: Our Team -->
+        <section id="team" class="team-section">
+            <div class="container">
+                <div class="section-header centered">
+                    <span class="eyebrow">THE RESEARCH TEAM</span>
+                    <h2 class="section-title serif-title">
+                        Final Year Project Team
+                    </h2>
+                    <p class="body-text">
+                        A dedicated academic research team working on personalized nutrition and diabetes prevention web solutions in Malaysia.
+                    </p>
+                </div>
+
+                <div class="team-grid">
+                    <div class="team-card">
+                        <div class="avatar avatar-sage serif-title">NH</div>
+                        <div>
+                            <h3>Nurul Hidayah</h3>
+                            <span class="role role-sage">FYP Student &bull; UI/UX & Frontend</span>
+                        </div>
+                        <p>Focuses on user experience research, prototyping, and accessibility for diabetes nutrition tools.</p>
+                    </div>
+
+                    <div class="team-card">
+                        <div class="avatar avatar-sage serif-title">NF</div>
+                        <div>
+                            <h3>Nurul Farah Hanim</h3>
+                            <span class="role role-sage">FYP Student &bull; Backend & Data Architecture</span>
+                        </div>
+                        <p>Leads calculation algorithms, macronutrient databases, and data logic for personalized recommendations.</p>
+                    </div>
+
+                    <div class="team-card">
+                        <div class="avatar avatar-amber serif-title">AZ</div>
+                        <div>
+                            <h3>Anwar Zainuddin</h3>
+                            <span class="role role-amber">Project Supervisor &bull; Academic Guidance</span>
+                        </div>
+                        <p>Provides project oversight, academic evaluation, and research methodology supervision.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Contact Us -->
+        <section id="contact" class="contact-section container">
+            <div class="contact-banner">
+                
+                <!-- Left Details -->
+                <div class="contact-details">
+                    <span class="eyebrow-light">CONTACT RESEARCH TEAM</span>
+                    <h2 class="contact-title serif-title">
+                        We'd love to hear your feedback.
+                    </h2>
+
+                    <div class="contact-email">
+                        <div class="email-icon">
+                            <i class="fa-regular fa-envelope"></i>
+                        </div>
+                        <span>nutriplan@iium.edu.my</span>
+                    </div>
+                </div>
+
+                <!-- Right Form -->
+                <div class="contact-form-card">
+                    <form onsubmit="handleContactSubmit(event)">
+                        <div class="form-row-2">
+                            <div class="form-field">
+                                <label>Full Name</label>
+                                <input type="text" placeholder="Your name" required>
+                            </div>
+                            <div class="form-field">
+                                <label>Email Address</label>
+                                <input type="email" placeholder="you@example.com" required>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Subject</label>
+                            <input type="text" placeholder="Feedback / Query" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Message</label>
+                            <textarea rows="4" placeholder="Write your message here..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-rounded-md">
+                            Send Message <i class="fa-solid fa-arrow-right icon-xs"></i>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="brand-logo">
+                        <div class="logo-icon logo-icon-sm">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+                        <span class="footer-logo-text serif-title">NutriPlan</span>
+                    </div>
+                    <p>Academic Final Year Project (FYP) prototype developed in Malaysia for educational and research purposes.</p>
+                </div>
+
+                <div class="footer-links">
+                    <strong>Explore</strong>
+                    <a href="#about">About</a>
+                    <a href="#info">Info</a>
+                    <a href="#team">Research Team</a>
+                    <a href="#contact">Contact</a>
+                </div>
+
+                <div class="footer-links">
+                    <strong>FYP Info</strong>
+                    <span>Malaysia Academic Research</span>
+                    <span>Non-Commercial Project</span>
+                    <a href="#">Privacy Policy</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>Academic disclaimer: NutriPlan is an FYP research prototype and does not provide formal medical diagnosis.</p>
+                <p>&copy; 2026 NutriPlan FYP Team (Malaysia). Non-commercial project.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Universal Modal Container -->
+    <div id="appModal" class="modal-backdrop hidden" onclick="handleBackdropClick(event)">
+        <div class="modal-box">
+            <button onclick="closeModal()" class="modal-close" aria-label="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="/static/homepage.js"></script>
+</body>
+</html>

@@ -1,0 +1,701 @@
+age,weight_kg,height_cm,gender,activity_level,target_daily_calories
+22,65.0,170.0,male,sedentary,1900
+25,70.0,175.0,male,moderately active,2400
+30,80.0,180.0,male,very active,2900
+35,90.0,185.0,male,lightly active,2500
+40,75.0,178.0,male,extra active,3100
+28,55.0,163.0,female,sedentary,1600
+32,60.0,165.0,female,lightly active,1850
+26,50.0,160.0,female,moderately active,1950
+29,68.0,168.0,female,very active,2450
+45,72.0,172.0,female,extra active,2700
+19,60.0,172.0,male,sedentary,1800
+50,85.0,175.0,male,moderately active,2350
+55,70.0,168.0,female,lightly active,1750
+24,95.0,182.0,male,very active,3150
+31,82.0,176.0,male,sedentary,2100
+38,62.0,164.0,female,moderately active,2000
+42,92.0,180.0,male,lightly active,2400
+27,58.0,167.0,female,extra active,2400
+23,73.0,174.0,male,moderately active,2450
+34,64.0,166.0,female,sedentary,1700
+48,88.0,181.0,male,very active,2950
+37,53.0,161.0,female,lightly active,1750
+21,69.0,176.0,male,extra active,2900
+33,78.0,179.0,male,moderately active,2500
+41,59.0,165.0,female,very active,2250
+26,84.0,183.0,male,sedentary,2150
+44,67.0,170.0,female,moderately active,2100
+39,76.0,177.0,male,lightly active,2250
+36,56.0,162.0,female,extra active,2300
+28,91.0,188.0,male,very active,3300
+65,78.3,178.0,male,sedentary,1900
+32,80.2,166.0,female,lightly active,2100
+61,77.2,173.0,male,sedentary,1850
+45,89.2,186.0,male,extra active,3500
+23,86.5,172.0,male,sedentary,2200
+50,74.4,172.0,male,lightly active,2150
+30,57.0,177.0,male,extra active,2900
+46,59.4,152.0,female,lightly active,1600
+28,68.1,156.0,female,sedentary,1650
+35,50.9,157.0,female,moderately active,1800
+39,77.3,185.0,male,lightly active,2400
+42,62.9,175.0,male,sedentary,1800
+40,81.3,171.0,male,moderately active,2600
+64,68.8,155.0,female,sedentary,1400
+25,62.1,158.0,female,extra active,2500
+53,83.5,158.0,female,sedentary,1700
+41,54.4,162.0,female,extra active,2250
+20,65.3,181.0,male,sedentary,2050
+23,56.5,176.0,male,moderately active,2400
+42,82.4,166.0,male,sedentary,2000
+58,66.7,166.0,female,very active,2150
+41,62.0,161.0,female,lightly active,1750
+60,57.8,153.0,female,lightly active,1500
+56,75.6,159.0,female,sedentary,1550
+64,58.8,177.0,male,extra active,2600
+47,75.4,177.0,male,lightly active,2250
+58,71.1,158.0,female,moderately active,1950
+21,91.2,182.0,male,moderately active,3000
+38,76.3,169.0,male,sedentary,1950
+22,74.8,164.0,female,moderately active,2350
+63,77.8,172.0,male,extra active,2950
+59,53.0,155.0,female,lightly active,1450
+59,78.6,167.0,female,very active,2350
+34,75.0,162.0,female,lightly active,1950
+65,72.3,178.0,male,lightly active,2100
+45,80.4,164.0,female,extra active,2750
+32,80.6,162.0,female,moderately active,2300
+49,89.9,157.0,male,extra active,3100
+25,76.4,176.0,male,sedentary,2100
+61,56.1,176.0,male,lightly active,1850
+22,68.6,161.0,female,extra active,2700
+56,59.8,171.0,female,very active,2100
+34,60.0,157.0,female,extra active,2400
+61,83.9,181.0,male,sedentary,2000
+25,70.1,159.0,female,moderately active,2200
+28,74.7,163.0,female,very active,2550
+64,61.7,158.0,female,sedentary,1350
+29,50.4,160.0,female,extra active,2300
+58,83.1,177.0,male,moderately active,2550
+41,77.2,175.0,male,lightly active,2300
+51,75.0,165.0,male,extra active,2900
+38,70.4,173.0,male,extra active,3050
+25,69.0,161.0,female,sedentary,1700
+33,66.7,173.0,female,moderately active,2200
+54,79.1,177.0,male,lightly active,2250
+64,79.7,162.0,male,sedentary,1800
+52,89.6,162.0,female,sedentary,1800
+60,83.6,174.0,male,lightly active,2250
+28,53.3,162.0,female,extra active,2350
+56,72.5,169.0,female,extra active,2550
+52,55.9,167.0,female,lightly active,1600
+43,63.2,185.0,male,moderately active,2450
+51,86.9,166.0,female,very active,2550
+33,59.3,156.0,female,sedentary,1500
+39,74.0,176.0,male,sedentary,2000
+53,80.8,164.0,male,extra active,3000
+32,85.7,168.0,male,extra active,3350
+63,98.6,169.0,male,sedentary,2100
+22,76.1,170.0,male,lightly active,2350
+22,65.2,181.0,male,moderately active,2600
+60,95.7,177.0,male,moderately active,2750
+52,66.8,152.0,female,lightly active,1650
+54,89.4,177.0,male,extra active,3300
+48,51.8,155.0,female,lightly active,1500
+24,68.0,165.0,female,lightly active,1950
+40,84.2,177.0,male,very active,3000
+47,67.3,158.0,female,very active,2200
+21,71.4,177.0,male,sedentary,2050
+24,69.7,173.0,female,moderately active,2300
+30,87.9,167.0,male,lightly active,2450
+45,72.9,156.0,female,lightly active,1800
+47,70.2,183.0,male,moderately active,2500
+46,85.0,182.0,male,sedentary,2100
+59,102.8,181.0,male,sedentary,2250
+33,71.0,173.0,male,sedentary,1950
+49,70.2,169.0,male,very active,2600
+43,68.4,162.0,female,lightly active,1800
+42,89.9,177.0,male,lightly active,2500
+34,97.4,175.0,male,very active,3300
+45,92.2,160.0,female,moderately active,2400
+30,56.4,166.0,female,lightly active,1750
+21,69.8,156.0,female,lightly active,1950
+21,88.6,173.0,male,moderately active,2900
+48,79.1,178.0,male,extra active,3150
+50,61.8,169.0,male,sedentary,1700
+22,90.3,172.0,male,lightly active,2600
+43,65.1,176.0,male,lightly active,2100
+33,84.6,176.0,male,extra active,3400
+23,81.8,169.0,male,extra active,3350
+54,53.6,162.0,female,extra active,2100
+31,70.6,164.0,female,moderately active,2200
+34,75.5,168.0,female,lightly active,2050
+60,55.6,154.0,female,lightly active,1450
+38,70.1,165.0,female,very active,2400
+47,126.2,179.0,male,sedentary,2600
+52,93.6,179.0,male,sedentary,2150
+34,87.8,182.0,male,extra active,3500
+22,89.1,173.0,male,moderately active,2900
+36,77.2,170.0,male,moderately active,2550
+52,81.0,172.0,male,very active,2800
+59,46.3,176.0,female,extra active,2100
+37,60.6,180.0,male,extra active,2950
+34,93.1,172.0,male,lightly active,2550
+65,67.1,175.0,male,sedentary,1750
+36,88.2,170.0,male,moderately active,2750
+31,82.6,170.0,male,moderately active,2700
+49,58.5,162.0,female,extra active,2250
+23,71.3,175.0,female,sedentary,1850
+20,66.9,150.0,female,moderately active,2100
+26,90.2,170.0,male,moderately active,2850
+65,63.9,157.0,female,lightly active,1550
+63,73.7,165.0,female,extra active,2450
+18,61.7,155.0,female,extra active,2550
+62,72.2,172.0,male,sedentary,1800
+20,84.9,187.0,male,extra active,3650
+53,74.2,154.0,female,extra active,2450
+26,92.4,190.0,male,very active,3450
+41,74.2,164.0,male,moderately active,2450
+31,71.5,184.0,male,moderately active,2650
+40,89.3,178.0,male,sedentary,2150
+65,64.4,156.0,female,extra active,2150
+28,67.7,152.0,male,lightly active,2050
+19,65.0,173.0,male,very active,2850
+44,62.8,186.0,male,moderately active,2450
+28,81.6,172.0,male,moderately active,2700
+20,62.8,185.0,male,very active,2900
+30,65.1,169.0,female,lightly active,1900
+37,69.6,156.0,female,moderately active,2050
+19,72.8,176.0,male,lightly active,2400
+39,75.4,175.0,male,very active,2850
+35,71.6,163.0,female,sedentary,1700
+43,52.6,172.0,female,extra active,2350
+25,45.5,175.0,female,sedentary,1500
+55,70.9,161.0,female,lightly active,1750
+24,58.8,164.0,female,sedentary,1600
+64,60.1,161.0,female,moderately active,1750
+56,73.5,158.0,female,very active,2200
+54,71.7,177.0,male,very active,2700
+20,83.7,181.0,male,moderately active,2900
+51,71.3,167.0,female,sedentary,1600
+45,73.3,169.0,male,moderately active,2450
+57,87.3,180.0,male,moderately active,2650
+64,66.2,162.0,female,sedentary,1450
+37,59.1,170.0,female,extra active,2500
+43,63.0,165.0,female,moderately active,2000
+26,76.0,161.0,female,extra active,2800
+60,89.8,181.0,male,very active,3000
+57,65.2,170.0,female,lightly active,1750
+53,61.9,166.0,female,very active,2100
+36,78.4,177.0,male,moderately active,2650
+55,87.1,176.0,male,very active,2950
+46,85.9,157.0,female,very active,2500
+50,52.9,156.0,female,lightly active,1500
+60,72.9,169.0,female,lightly active,1800
+50,87.5,179.0,male,moderately active,2700
+33,56.0,162.0,female,sedentary,1500
+30,58.2,162.0,female,lightly active,1750
+20,78.2,182.0,male,sedentary,2200
+57,76.1,169.0,male,very active,2650
+44,73.2,178.0,male,very active,2800
+49,82.9,169.0,male,very active,2850
+27,59.9,163.0,female,lightly active,1800
+45,82.8,172.0,male,sedentary,2000
+62,63.1,165.0,male,lightly active,1850
+53,62.9,158.0,female,sedentary,1450
+47,97.7,177.0,male,sedentary,2200
+60,78.1,181.0,male,very active,2800
+57,55.0,162.0,female,very active,1950
+46,62.1,162.0,female,extra active,2350
+46,70.1,177.0,male,very active,2750
+58,80.3,165.0,female,lightly active,1900
+49,69.0,161.0,female,extra active,2450
+46,75.2,180.0,male,moderately active,2550
+33,80.2,177.0,male,moderately active,2700
+38,57.3,163.0,female,moderately active,1900
+27,86.0,175.0,male,lightly active,2500
+62,91.5,185.0,male,very active,3050
+22,70.8,190.0,male,lightly active,2450
+39,66.8,167.0,female,very active,2350
+21,56.9,175.0,female,very active,2400
+42,72.8,169.0,male,very active,2700
+42,73.7,160.0,male,extra active,2900
+40,66.5,157.0,female,sedentary,1550
+44,83.8,164.0,female,very active,2550
+32,73.1,182.0,male,very active,2950
+49,69.9,157.0,female,very active,2200
+39,102.0,166.0,male,very active,3200
+47,60.3,169.0,female,lightly active,1750
+52,96.2,163.0,male,extra active,3300
+55,94.9,174.0,male,very active,3050
+59,72.8,164.0,male,sedentary,1750
+47,65.5,162.0,female,lightly active,1750
+34,87.5,172.0,male,sedentary,2150
+31,63.6,156.0,female,moderately active,2000
+39,70.1,163.0,female,moderately active,2100
+44,53.8,166.0,female,moderately active,1850
+48,77.8,153.0,female,sedentary,1600
+21,71.0,177.0,male,extra active,3250
+59,66.2,171.0,female,lightly active,1750
+19,80.8,183.0,male,sedentary,2250
+19,101.1,189.0,male,lightly active,2900
+26,91.7,173.0,male,lightly active,2600
+54,78.7,166.0,female,sedentary,1650
+62,88.2,168.0,male,very active,2800
+28,47.4,168.0,female,moderately active,1900
+37,55.5,167.0,male,lightly active,1950
+19,88.6,173.0,male,extra active,3550
+61,65.7,171.0,female,extra active,2400
+63,51.2,172.0,female,very active,1900
+55,79.3,163.0,male,sedentary,1850
+62,79.6,178.0,male,sedentary,1900
+25,64.1,150.0,female,extra active,2450
+52,88.0,166.0,male,moderately active,2600
+22,55.6,164.0,female,moderately active,2050
+44,54.4,159.0,female,sedentary,1400
+45,74.6,162.0,female,sedentary,1650
+63,70.0,156.0,female,very active,2050
+29,70.5,171.0,male,very active,2800
+52,54.6,161.0,female,extra active,2150
+45,53.0,159.0,female,very active,1950
+33,65.4,174.0,female,moderately active,2200
+46,82.6,170.0,male,moderately active,2600
+54,77.3,174.0,male,very active,2750
+19,72.6,166.0,female,moderately active,2350
+29,59.2,159.0,female,moderately active,2000
+40,42.0,160.0,female,lightly active,1450
+35,78.7,153.0,female,moderately active,2200
+18,62.5,172.0,female,extra active,2750
+33,83.7,179.0,male,sedentary,2150
+53,76.2,180.0,female,very active,2500
+59,68.5,174.0,male,very active,2550
+19,67.0,152.0,female,very active,2350
+32,62.9,170.0,male,moderately active,2400
+37,54.2,158.0,female,lightly active,1650
+53,73.8,172.0,female,very active,2400
+65,79.8,162.0,female,very active,2300
+62,56.4,162.0,female,moderately active,1700
+37,70.4,171.0,female,moderately active,2200
+25,63.1,156.0,female,lightly active,1800
+25,63.4,169.0,male,moderately active,2450
+31,102.9,181.0,male,lightly active,2750
+64,70.6,154.0,female,moderately active,1850
+30,60.1,158.0,female,sedentary,1550
+41,56.4,158.0,female,lightly active,1650
+18,70.0,175.0,male,moderately active,2650
+20,79.4,177.0,male,moderately active,2800
+36,69.1,173.0,male,extra active,3050
+24,89.1,171.0,male,very active,3200
+36,68.3,179.0,male,extra active,3100
+46,72.5,163.0,female,very active,2350
+21,70.4,152.0,female,lightly active,1900
+25,70.7,158.0,female,very active,2450
+49,58.3,170.0,male,very active,2400
+58,80.6,164.0,male,extra active,2950
+27,69.1,177.0,male,lightly active,2300
+33,48.4,166.0,female,sedentary,1450
+44,65.5,175.0,male,extra active,2900
+42,80.6,170.0,male,extra active,3150
+37,61.2,157.0,female,very active,2150
+54,59.2,168.0,female,moderately active,1900
+65,66.4,181.0,male,extra active,2800
+58,97.3,179.0,male,lightly active,2500
+60,70.4,158.0,male,moderately active,2150
+33,77.6,179.0,male,lightly active,2400
+22,72.8,178.0,male,extra active,3300
+44,78.1,176.0,male,sedentary,2000
+48,67.5,169.0,female,extra active,2550
+32,60.9,164.0,female,sedentary,1600
+62,60.7,159.0,female,moderately active,1750
+61,60.8,164.0,female,sedentary,1400
+58,104.9,177.0,male,moderately active,2900
+25,76.1,181.0,male,very active,3050
+35,75.1,183.0,male,lightly active,2350
+21,67.9,161.0,male,sedentary,1900
+56,75.8,162.0,male,moderately active,2300
+25,81.8,162.0,female,very active,2650
+62,62.8,164.0,female,moderately active,1850
+50,42.9,167.0,female,moderately active,1650
+23,72.7,163.0,female,very active,2550
+65,93.7,165.0,male,very active,2850
+34,60.8,164.0,female,extra active,2450
+32,107.2,179.0,male,sedentary,2450
+54,83.0,176.0,male,moderately active,2600
+48,69.8,172.0,male,lightly active,2100
+29,56.4,167.0,female,moderately active,2000
+23,60.2,162.0,female,very active,2300
+44,68.3,165.0,female,moderately active,2050
+60,59.9,168.0,female,moderately active,1850
+39,68.3,173.0,male,lightly active,2150
+36,68.8,159.0,female,very active,2300
+20,55.8,167.0,female,extra active,2550
+38,78.6,167.0,female,sedentary,1750
+25,83.8,164.0,female,moderately active,2450
+18,52.6,157.0,female,extra active,2400
+21,80.0,151.0,female,very active,2550
+41,79.3,180.0,male,extra active,3250
+21,53.7,164.0,female,very active,2250
+53,81.6,192.0,male,moderately active,2700
+46,88.7,176.0,male,moderately active,2750
+19,67.2,165.0,female,sedentary,1750
+37,85.7,169.0,male,lightly active,2400
+44,96.1,188.0,male,extra active,3650
+25,73.9,186.0,male,lightly active,2450
+59,63.7,156.0,female,sedentary,1400
+63,93.1,175.0,male,very active,2950
+63,80.3,152.0,female,extra active,2450
+48,60.7,161.0,female,very active,2100
+47,48.5,156.0,female,lightly active,1450
+30,80.9,181.0,male,very active,3100
+35,64.5,166.0,male,sedentary,1800
+50,81.7,160.0,female,moderately active,2200
+36,50.0,160.0,female,sedentary,1400
+55,62.3,161.0,female,extra active,2250
+46,64.5,146.0,female,lightly active,1600
+39,72.0,161.0,female,moderately active,2100
+38,76.3,173.0,female,very active,2600
+54,66.7,173.0,male,lightly active,2050
+44,65.6,177.0,female,lightly active,1900
+65,79.7,175.0,male,moderately active,2450
+42,63.6,163.0,female,very active,2200
+20,73.4,171.0,male,very active,2950
+55,73.5,175.0,male,extra active,2950
+46,66.1,158.0,female,sedentary,1500
+47,98.0,173.0,male,extra active,3500
+44,93.1,156.0,male,lightly active,2350
+48,55.1,184.0,male,sedentary,1750
+57,61.3,160.0,female,moderately active,1800
+39,57.2,154.0,female,sedentary,1400
+58,82.5,155.0,female,moderately active,2100
+20,77.7,168.0,female,extra active,3000
+58,66.5,180.0,male,lightly active,2050
+65,69.9,159.0,female,lightly active,1650
+24,88.6,166.0,male,very active,3100
+28,75.5,173.0,male,very active,2950
+20,69.4,166.0,female,sedentary,1750
+36,76.6,160.0,female,sedentary,1700
+45,71.2,156.0,female,moderately active,2000
+51,76.3,179.0,male,lightly active,2250
+61,52.5,164.0,female,extra active,2050
+29,77.8,181.0,male,lightly active,2450
+42,92.6,171.0,male,extra active,3400
+55,63.1,170.0,male,very active,2450
+47,87.3,164.0,male,lightly active,2300
+34,82.5,154.0,female,very active,2500
+36,100.4,160.0,male,very active,3150
+46,78.8,176.0,male,sedentary,2000
+37,69.0,159.0,female,extra active,2550
+47,76.0,162.0,female,moderately active,2150
+42,66.5,163.0,female,lightly active,1800
+33,64.4,160.0,female,sedentary,1600
+40,47.9,164.0,female,extra active,2150
+19,72.4,154.0,female,moderately active,2200
+18,63.2,163.0,female,moderately active,2150
+65,84.2,175.0,male,extra active,3050
+32,57.2,159.0,female,moderately active,1950
+58,55.2,163.0,female,lightly active,1550
+34,59.6,178.0,male,extra active,2950
+58,85.7,182.0,male,sedentary,2050
+46,91.8,177.0,male,moderately active,2800
+41,92.2,187.0,male,extra active,3600
+36,64.6,162.0,male,sedentary,1800
+29,65.3,158.0,female,very active,2300
+52,71.3,179.0,male,lightly active,2150
+50,57.4,163.0,female,extra active,2250
+34,50.9,158.0,female,lightly active,1600
+65,51.5,156.0,female,moderately active,1550
+47,75.5,156.0,female,sedentary,1600
+32,111.6,168.0,male,lightly active,2750
+41,66.8,165.0,female,extra active,2550
+18,88.4,169.0,male,very active,3200
+25,66.2,159.0,female,extra active,2600
+61,64.0,177.0,female,moderately active,2000
+42,58.0,169.0,female,extra active,2400
+61,82.7,162.0,female,sedentary,1650
+19,101.7,171.0,male,very active,3450
+32,59.4,166.0,female,extra active,2500
+62,91.7,179.0,male,very active,3000
+25,49.3,166.0,female,very active,2150
+20,77.0,170.0,male,sedentary,2100
+25,71.2,162.0,female,very active,2500
+52,64.0,176.0,male,lightly active,2050
+47,87.3,178.0,male,very active,3050
+44,75.8,165.0,female,extra active,2700
+59,85.5,181.0,male,very active,2950
+57,60.1,175.0,male,very active,2450
+20,67.1,165.0,female,moderately active,2250
+46,52.2,164.0,female,lightly active,1600
+41,75.5,156.0,female,lightly active,1900
+52,88.2,175.0,male,moderately active,2650
+43,65.3,162.0,female,sedentary,1550
+25,59.8,168.0,female,lightly active,1850
+60,60.4,163.0,female,sedentary,1400
+19,76.3,172.0,male,extra active,3300
+33,74.3,177.0,male,moderately active,2600
+31,69.3,184.0,male,extra active,3200
+31,74.7,174.0,male,extra active,3200
+39,82.4,185.0,male,lightly active,2450
+18,62.2,182.0,male,extra active,3200
+26,73.9,164.0,female,lightly active,2050
+25,75.7,162.0,female,lightly active,2050
+18,96.9,171.0,male,lightly active,2700
+55,61.4,176.0,female,lightly active,1750
+29,79.5,159.0,female,sedentary,1800
+26,59.8,171.0,female,sedentary,1650
+25,62.2,159.0,female,extra active,2550
+46,69.0,166.0,male,very active,2600
+55,57.3,156.0,female,extra active,2100
+50,82.8,175.0,male,very active,2900
+20,68.0,186.0,male,extra active,3300
+59,62.9,168.0,female,very active,2100
+48,88.1,175.0,male,sedentary,2100
+61,68.8,155.0,female,very active,2050
+63,85.9,176.0,male,very active,2850
+23,89.6,164.0,female,sedentary,1950
+27,59.7,158.0,female,extra active,2450
+35,73.3,171.0,male,lightly active,2250
+56,76.9,158.0,female,very active,2250
+50,59.3,171.0,female,very active,2150
+62,69.7,157.0,female,sedentary,1450
+64,87.6,171.0,male,extra active,3100
+46,61.8,176.0,male,very active,2600
+39,101.6,186.0,male,very active,3450
+44,61.1,158.0,female,very active,2100
+45,84.0,177.0,male,moderately active,2700
+41,85.1,166.0,female,moderately active,2350
+22,70.4,174.0,male,very active,2900
+23,71.2,165.0,male,sedentary,1950
+65,82.9,162.0,female,sedentary,1650
+53,67.2,159.0,female,lightly active,1700
+53,94.3,175.0,male,extra active,3400
+44,59.7,177.0,female,sedentary,1600
+64,75.4,159.0,female,very active,2200
+56,102.2,180.0,male,moderately active,2900
+24,61.4,166.0,female,moderately active,2100
+60,93.3,179.0,male,lightly active,2400
+24,70.1,167.0,female,lightly active,2000
+41,76.7,168.0,female,extra active,2750
+54,87.8,185.0,male,moderately active,2750
+53,81.8,174.0,male,very active,2850
+60,70.2,183.0,male,extra active,2950
+29,61.1,164.0,female,sedentary,1600
+39,77.8,162.0,female,moderately active,2200
+29,65.5,163.0,female,sedentary,1650
+60,89.0,165.0,male,extra active,3100
+27,86.6,166.0,female,sedentary,1950
+65,82.6,173.0,male,sedentary,1900
+44,98.9,177.0,male,very active,3250
+28,67.8,161.0,female,moderately active,2150
+64,66.9,166.0,female,moderately active,1900
+56,66.9,159.0,female,extra active,2300
+27,67.7,183.0,male,sedentary,2050
+21,71.6,176.0,male,extra active,3250
+46,61.7,183.0,male,moderately active,2400
+56,68.8,159.0,female,very active,2150
+35,64.3,171.0,female,very active,2350
+25,102.6,171.0,male,extra active,3750
+25,43.0,153.0,female,very active,1900
+49,60.0,165.0,female,extra active,2350
+32,72.1,156.0,female,sedentary,1650
+21,59.4,163.0,female,extra active,2550
+37,90.5,166.0,male,lightly active,2400
+34,78.8,180.0,male,lightly active,2400
+25,54.3,173.0,female,moderately active,2050
+65,71.7,164.0,male,very active,2450
+26,67.4,162.0,female,lightly active,1900
+63,68.5,161.0,female,extra active,2300
+53,97.3,166.0,male,extra active,3350
+43,76.2,162.0,female,sedentary,1700
+19,85.5,177.0,male,very active,3250
+38,69.5,165.0,female,sedentary,1650
+43,78.3,166.0,female,extra active,2750
+25,72.1,163.0,female,moderately active,2250
+38,79.4,161.0,female,sedentary,1750
+47,101.6,170.0,male,extra active,3500
+45,50.7,162.0,female,sedentary,1350
+45,71.8,176.0,male,lightly active,2200
+23,58.5,167.0,female,extra active,2550
+65,46.1,159.0,female,moderately active,1500
+39,40.8,159.0,female,lightly active,1450
+50,89.1,164.0,male,sedentary,2000
+50,85.1,181.0,male,extra active,3300
+40,79.4,168.0,male,moderately active,2550
+24,66.1,175.0,male,lightly active,2250
+30,90.5,186.0,male,moderately active,3000
+27,80.3,173.0,male,extra active,3350
+58,55.5,176.0,male,lightly active,1900
+54,58.2,161.0,female,very active,2000
+59,62.2,156.0,female,extra active,2150
+27,71.4,173.0,female,moderately active,2300
+48,70.7,159.0,female,sedentary,1550
+35,74.2,170.0,female,moderately active,2300
+50,72.2,175.0,male,moderately active,2450
+47,84.7,180.0,male,moderately active,2700
+21,71.4,167.0,female,sedentary,1800
+22,59.6,168.0,female,moderately active,2150
+56,82.4,184.0,male,extra active,3250
+55,58.1,174.0,female,very active,2150
+54,82.4,187.0,male,very active,3000
+56,74.2,170.0,male,moderately active,2350
+27,69.2,160.0,female,extra active,2650
+24,73.1,179.0,male,very active,3000
+50,86.4,162.0,female,sedentary,1750
+33,85.2,187.0,male,sedentary,2250
+51,66.2,162.0,female,very active,2150
+41,67.7,179.0,male,moderately active,2450
+44,48.3,160.0,female,very active,1900
+21,71.5,164.0,female,extra active,2800
+39,80.7,159.0,female,sedentary,1750
+61,62.4,166.0,male,extra active,2600
+34,75.5,163.0,female,moderately active,2250
+23,74.5,187.0,male,moderately active,2800
+37,79.5,183.0,male,moderately active,2750
+56,73.8,161.0,female,lightly active,1800
+53,61.1,180.0,male,moderately active,2300
+26,78.8,171.0,female,moderately active,2450
+50,84.7,171.0,male,very active,2900
+41,67.6,165.0,female,sedentary,1600
+31,58.3,159.0,female,lightly active,1750
+30,76.7,162.0,female,very active,2550
+27,75.6,179.0,male,lightly active,2400
+24,45.8,180.0,male,moderately active,2300
+57,59.1,183.0,male,moderately active,2250
+42,66.6,172.0,male,extra active,2900
+29,93.9,166.0,male,lightly active,2550
+20,84.2,172.0,male,very active,3150
+61,69.8,162.0,female,moderately active,1950
+57,64.6,176.0,male,very active,2550
+32,60.1,168.0,female,very active,2300
+48,74.9,164.0,male,moderately active,2400
+61,90.2,186.0,male,moderately active,2750
+36,61.5,160.0,female,very active,2200
+51,85.8,160.0,female,extra active,2750
+30,69.3,164.0,female,lightly active,1950
+21,82.9,182.0,male,moderately active,2900
+53,63.0,160.0,female,moderately active,1850
+25,79.6,174.0,male,extra active,3350
+28,65.5,166.0,female,sedentary,1650
+50,64.2,166.0,female,very active,2200
+23,56.0,176.0,male,very active,2650
+40,84.2,181.0,male,very active,3050
+21,45.2,182.0,male,very active,2550
+41,63.6,175.0,female,extra active,2600
+23,67.5,183.0,male,very active,2950
+19,54.5,166.0,female,lightly active,1800
+63,84.1,158.0,female,sedentary,1600
+26,67.2,161.0,female,lightly active,1900
+48,85.9,181.0,male,moderately active,2700
+46,84.4,176.0,male,very active,2950
+19,79.3,192.0,male,sedentary,2300
+27,75.5,163.0,female,lightly active,2050
+36,76.9,169.0,female,sedentary,1800
+25,66.3,179.0,male,moderately active,2600
+44,66.2,186.0,male,lightly active,2200
+25,57.5,164.0,female,sedentary,1600
+52,68.3,162.0,female,extra active,2400
+54,85.1,177.0,male,extra active,3200
+36,85.4,186.0,male,lightly active,2550
+57,74.6,161.0,female,sedentary,1550
+54,52.7,169.0,female,lightly active,1600
+60,72.0,166.0,female,lightly active,1800
+41,96.5,173.0,male,extra active,3500
+52,81.5,174.0,male,extra active,3150
+48,80.2,174.0,male,very active,2850
+41,62.7,167.0,male,very active,2550
+40,56.5,172.0,female,sedentary,1550
+33,54.2,168.0,male,moderately active,2200
+65,64.1,171.0,male,extra active,2650
+20,75.1,172.0,female,lightly active,2150
+39,87.5,158.0,female,extra active,2850
+62,76.1,182.0,male,very active,2750
+26,87.9,147.0,female,lightly active,2050
+20,60.3,165.0,male,very active,2650
+20,89.4,168.0,female,lightly active,2300
+38,86.8,185.0,male,sedentary,2200
+43,73.5,166.0,female,extra active,2650
+20,67.8,167.0,female,moderately active,2250
+40,79.2,176.0,male,moderately active,2650
+35,76.6,170.0,male,moderately active,2550
+45,78.8,163.0,male,moderately active,2450
+42,54.0,156.0,female,very active,1950
+49,78.9,163.0,female,lightly active,1950
+51,49.3,168.0,female,moderately active,1750
+64,74.4,156.0,female,sedentary,1500
+45,62.8,156.0,female,sedentary,1450
+36,68.4,179.0,male,extra active,3100
+23,51.7,163.0,female,sedentary,1500
+37,68.2,158.0,female,moderately active,2050
+63,69.4,152.0,female,extra active,2200
+62,70.5,162.0,female,lightly active,1700
+46,78.6,163.0,female,moderately active,2200
+57,74.8,176.0,male,moderately active,2450
+58,70.4,163.0,female,moderately active,1950
+60,80.5,175.0,male,sedentary,1900
+50,58.4,158.0,female,moderately active,1800
+27,101.0,165.0,male,sedentary,2300
+26,58.1,155.0,female,sedentary,1500
+59,90.7,170.0,male,lightly active,2300
+42,77.5,160.0,female,moderately active,2200
+27,83.3,170.0,male,extra active,3350
+41,86.5,157.0,female,moderately active,2300
+54,68.1,155.0,female,sedentary,1450
+41,85.0,179.0,male,extra active,3350
+59,63.7,161.0,female,moderately active,1850
+25,63.5,162.0,female,lightly active,1850
+49,106.5,182.0,male,lightly active,2700
+25,51.3,159.0,female,extra active,2300
+63,90.8,161.0,female,moderately active,2250
+57,81.4,157.0,female,lightly active,1850
+30,59.5,172.0,female,very active,2350
+22,99.5,179.0,male,lightly active,2750
+63,63.0,160.0,female,lightly active,1600
+61,54.9,159.0,female,sedentary,1300
+63,52.8,158.0,female,moderately active,1600
+52,70.8,175.0,male,extra active,2950
+28,49.4,163.0,female,moderately active,1900
+50,90.0,177.0,male,moderately active,2750
+30,84.5,161.0,male,sedentary,2050
+49,65.5,184.0,male,lightly active,2150
+53,85.0,187.0,male,moderately active,2750
+53,64.4,158.0,female,very active,2100
+23,80.9,179.0,male,extra active,3450
+43,69.0,179.0,male,moderately active,2500
+44,50.9,163.0,female,extra active,2200
+22,56.0,161.0,female,extra active,2450
+59,94.8,170.0,male,moderately active,2650
+47,87.3,183.0,male,very active,3100
+53,61.8,155.0,female,lightly active,1600
+45,81.7,183.0,male,lightly active,2400
+51,84.7,191.0,male,sedentary,2150
+28,76.3,176.0,male,moderately active,2700
+63,78.2,176.0,male,moderately active,2450
+51,91.5,180.0,male,moderately active,2750
+34,51.7,157.0,female,sedentary,1400
+35,86.1,162.0,male,extra active,3250
+57,54.2,167.0,male,moderately active,2000
+59,109.9,178.0,male,extra active,3650
+55,90.1,175.0,male,extra active,3300
+60,78.8,176.0,male,lightly active,2200
+20,62.1,168.0,female,extra active,2700
+20,83.9,177.0,male,sedentary,2200
+54,74.9,158.0,female,lightly active,1800
+58,57.4,161.0,female,extra active,2150
+58,69.2,179.0,male,very active,2650
+48,64.9,162.0,female,moderately active,1950
+37,85.7,183.0,male,very active,3150
+62,73.2,162.0,female,sedentary,1550
+46,86.7,185.0,male,lightly active,2450
+47,51.9,162.0,female,very active,1950
+56,76.3,168.0,male,moderately active,2400
+63,77.8,171.0,male,moderately active,2400
+43,70.3,162.0,female,moderately active,2100
+50,85.8,175.0,male,moderately active,2650
+33,56.3,175.0,male,moderately active,2300
+35,63.6,156.0,female,sedentary,1550
+27,71.0,155.0,female,lightly active,1900
+36,94.6,186.0,male,sedentary,2300
+44,79.9,161.0,female,extra active,2700
+38,76.0,176.0,male,lightly active,2300
+28,62.0,158.0,female,lightly active,1800
+47,66.7,160.0,female,extra active,2400

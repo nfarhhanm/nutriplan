@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriPlan - Information &amp; Diabetes Awareness</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/base.css">
+    <link rel="stylesheet" href="/static/info.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="/dashboard" class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+                <span class="brand-name">NutriPlan</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/calculator">Nutrition Calculator</a>
+                <a href="/meal-planner">Meal Planner</a>
+                <a href="/info" class="active">Information</a>
+                <a href="/formula">Formulas</a>
+            </nav>
+            <a href="/profile" class="user-pill" id="navUserPill">
+                <span class="user-avatar-sm" id="navUserAvatar">NP</span>
+                <span id="navUserName">Account</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <div class="centered-header">
+            <h1 class="page-title">A little knowledge goes a long way.</h1>
+            <p class="page-subtitle">Evidence-based diabetes awareness, Malaysian food guides, hidden ingredients, and nutrition essentials in one easy-to-read hub.</p>
+
+            <!-- Quick Search Bar -->
+            <div class="info-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="infoSearchInput" placeholder="Search topics (e.g. durian, maltodextrin, HbA1c, pregnancy, symptoms)..." aria-label="Search information topics">
+            </div>
+        </div>
+
+        <!-- Diabic-Inspired Sidebar + Topic Cards Hub -->
+        <div class="knowledge-hub">
+            <!-- Left Navigation Rail -->
+            <aside class="hub-sidebar" aria-label="Information categories">
+                <div class="sidebar-label">CATEGORIES</div>
+                <button type="button" class="hub-cat-btn is-active" data-cat="all">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <div>
+                        <strong>All Topics</strong>
+                        <span>Complete awareness hub</span>
+                    </div>
+                </button>
+                <button type="button" class="hub-cat-btn" data-cat="basics">
+                    <i class="fa-solid fa-notes-medical"></i>
+                    <div>
+                        <strong>Diabetes Basics</strong>
+                        <span>Causes, symptoms &amp; types</span>
+                    </div>
+                </button>
+                <button type="button" class="hub-cat-btn" data-cat="food">
+                    <i class="fa-solid fa-utensils"></i>
+                    <div>
+                        <strong>Food &amp; Hidden Sugar</strong>
+                        <span>Durian, maltodextrin &amp; GI</span>
+                    </div>
+                </button>
+                <button type="button" class="hub-cat-btn" data-cat="nutrients">
+                    <i class="fa-solid fa-apple-whole"></i>
+                    <div>
+                        <strong>Essential Nutrients</strong>
+                        <span>Macros, fibre &amp; sugar</span>
+                    </div>
+                </button>
+                <button type="button" class="hub-cat-btn" data-cat="management">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <div>
+                        <strong>HbA1c &amp; Remission</strong>
+                        <span>Managing &amp; improving control</span>
+                    </div>
+                </button>
+                <button type="button" class="hub-cat-btn" data-cat="pregnancy">
+                    <i class="fa-solid fa-person-pregnant"></i>
+                    <div>
+                        <strong>Pregnancy (GDM)</strong>
+                        <span>Gestational diabetes guide</span>
+                    </div>
+                </button>
+                <button type="button" class="hub-cat-btn" data-cat="lifestyle">
+                    <i class="fa-solid fa-person-walking"></i>
+                    <div>
+                        <strong>Lifestyle &amp; Stress</strong>
+                        <span>Daily habits &amp; cortisol</span>
+                    </div>
+                </button>
+            </aside>
+
+            <!-- Right Content Grid -->
+            <div class="hub-main">
+                <!-- Interactive Topic Cards Grid -->
+                <div class="topic-cards-grid" id="topicCardsGrid">
+                    <!-- 1. Causes & Risk -->
+                    <article class="topic-card" data-category="basics" data-keywords="cause genetic family history insulin resistance weight sedentary age diabetes">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-sage"><i class="fa-solid fa-dna"></i></span>
+                            <span class="topic-tag">Diabetes Basics</span>
+                        </div>
+                        <h3 class="topic-title">How Someone Gets Diabetes</h3>
+                        <p class="topic-desc">Beyond genetics: learn how insulin resistance, weight, diet, sedentary habits, and age interact.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: IDF</span>
+                            <button type="button" class="learn-more-btn" data-topic="causes">Read guide &rarr;</button>
+                        </div>
+                    </article>
+
+                    <!-- 2. Symptoms -->
+                    <article class="topic-card" data-category="basics" data-keywords="symptom thirsty pee frequent fatigue blurry vision weight loss slow healing">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-amber"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                            <span class="topic-tag">Early Detection</span>
+                        </div>
+                        <h3 class="topic-title">Symptoms of Diabetes</h3>
+                        <p class="topic-desc">Spotting the early signs: frequent thirst, urination, fatigue, blurred vision, and slow-healing cuts.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: Diabic / IDF</span>
+                            <button type="button" class="learn-more-btn" data-topic="symptoms">Read guide &rarr;</button>
+                        </div>
+                    </article>
+
+                    <!-- 3. Why It Matters in Malaysia -->
+                    <article class="topic-card" data-category="basics" data-keywords="malaysia awareness food intake rice teh tarik sweet drink statistics">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-blue"><i class="fa-solid fa-earth-asia"></i></span>
+                            <span class="topic-tag">Malaysia Focus</span>
+                        </div>
+                        <h3 class="topic-title">Why Diabetes Awareness Matters</h3>
+                        <p class="topic-desc">Why Malaysia faces high rates of Type 2 diabetes due to refined carbs, sweet drinks, and late-night eating.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: KKM</span>
+                            <button type="button" class="learn-more-btn" data-topic="malaysia">Read guide &rarr;</button>
+                        </div>
+                    </article>
+
+                    <!-- 4. Can Diabetes Be Cured? / Remission -->
+                    <article class="topic-card" data-category="management" data-keywords="cure remission reverse improve reduce guide insulin lifestyle">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-sage"><i class="fa-solid fa-arrow-trend-down"></i></span>
+                            <span class="topic-tag">Control &amp; Remission</span>
+                        </div>
+                        <h3 class="topic-title">Can You Cure Diabetes?</h3>
+                        <p class="topic-desc">Type 1 needs lifelong insulin, while Type 2 can often be improved or put into remission with consistent habits.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: IDF / Diabic</span>
+                            <button type="button" class="learn-more-btn" data-topic="remission">Read guide &rarr;</button>
+                        </div>
+                    </article>
+
+                    <!-- 5. HbA1c -->
+                    <article class="topic-card" data-category="management" data-keywords="hba1c test blood sugar average 3 months normal prediabetes diabetes">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-purple"><i class="fa-solid fa-vial"></i></span>
+                            <span class="topic-tag">Lab Test</span>
+                        </div>
+                        <h3 class="topic-title">What Is HbA1c?</h3>
+                        <p class="topic-desc">Your 2–3 month average blood sugar snapshot—and how to read Normal, Prediabetes, and Diabetes ranges.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: IDF</span>
+                            <button type="button" class="learn-more-btn" data-topic="hba1c">Check scale &rarr;</button>
+                        </div>
+                    </article>
+
+                    <!-- 6. Good vs Bad Foods-->
+                    <article class="topic-card" data-category="food" data-keywords="good bad food durian fruit sugar portion glycemic index rice">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-amber"><i class="fa-solid fa-bowl-food"></i></span>
+                            <span class="topic-tag">Malaysian Foods</span>
+                        </div>
+                        <h3 class="topic-title">Good vs. Bad Foods</h3>
+                        <p class="topic-desc">Why portion size matters for durian, white rice, and local kuih—plus smart Low-GI swaps that keep you full.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: KKM / Diabic</span>
+                            <button type="button" class="learn-more-btn" data-topic="foods">Compare foods &rarr;</button>
+                        </div>
+                    </article>
+
+                    <!-- 7. Maltodextrin Spotlight -->
+                    <article class="topic-card is-alert-card" data-category="food" data-keywords="maltodextrin mixue chagee ice cream dessert drink additive high gi spike">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-rose"><i class="fa-solid fa-circle-info"></i></span>
+                            <span class="topic-tag tag-rose">Ingredient Alert</span>
+                        </div>
+                        <h3 class="topic-title">Maltodextrin in Everyday Drinks</h3>
+                        <p class="topic-desc">Found in some creamy desserts, instant mixes, and beverage powders—why its very high GI spikes blood sugar fast.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: Food Label Guide</span>
+                            <button type="button" class="learn-more-btn is-rose-hover" data-topic="maltodextrin">Learn why &rarr;</button>
+                        </div>
+                    </article>
+
+                    <!-- 8. Pregnancy (Gestational Diabetes) -->
+                    <article class="topic-card" data-category="pregnancy" data-keywords="pregnant women gestational diabetes gdm baby placenta mom">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-blue"><i class="fa-solid fa-baby"></i></span>
+                            <span class="topic-tag">Pregnancy</span>
+                        </div>
+                        <h3 class="topic-title">Diabetes in Pregnant Women (GDM)</h3>
+                        <p class="topic-desc">How pregnancy hormones affect insulin, screening weeks, and safe ways to protect both mother and baby.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: IDF / KKM</span>
+                            <button type="button" class="learn-more-btn" data-topic="gdm">Read guide &rarr;</button>
+                        </div>
+                    </article>
+
+                    <!-- 9. Essential Nutrients -->
+                    <article class="topic-card" data-category="nutrients" data-keywords="protein carbs fat fibre sugar macro nutrients plate">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-sage"><i class="fa-solid fa-seedling"></i></span>
+                            <span class="topic-tag">Nutrition</span>
+                        </div>
+                        <h3 class="topic-title">The 5 Core Nutrients</h3>
+                        <p class="topic-desc">Protein, Carbs, Fat, Fibre, and Free Sugar—how each affects fullness and post-meal glucose.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: KKM / AHA</span>
+                            <button type="button" class="learn-more-btn" data-topic="nutrients">Explore 5 &rarr;</button>
+                        </div>
+                    </article>
+
+                    <!-- 10. Lifestyle & Stress -->
+                    <article class="topic-card" data-category="lifestyle" data-keywords="stress cortisol walk sleep exercise lifestyle habits">
+                        <div class="topic-card-top">
+                            <span class="topic-icon bg-purple"><i class="fa-solid fa-brain"></i></span>
+                            <span class="topic-tag">Lifestyle</span>
+                        </div>
+                        <h3 class="topic-title">Lifestyle, Stress &amp; Movement</h3>
+                        <p class="topic-desc">How cortisol raises fasting glucose and why a 10–15 minute post-meal walk flattens sugar spikes.</p>
+                        <div class="topic-card-footer">
+                            <span class="source-pill">Source: Diabic / IDF</span>
+                            <button type="button" class="learn-more-btn" data-topic="lifestyle">Read guide &rarr;</button>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Interactive Detail Panel (Expands cleanly when clicking any card) -->
+                <section id="topicDetailPanel" class="nutrient-detail-panel is-hidden" aria-live="polite">
+                    <div class="nutrient-detail-top">
+                        <div>
+                            <span class="nutrient-detail-eyebrow" id="detailEyebrow">GUIDE</span>
+                            <h2 class="nutrient-detail-title" id="detailTitle">Topic Title</h2>
+                        </div>
+                        <button type="button" id="closeDetailBtn" class="nutrient-detail-close">&times; Close</button>
+                    </div>
+                    <p id="detailSummary" class="detail-lead"></p>
+
+                    <!-- Optional visual widget injected by JS (HbA1c bar, Suku Suku Separuh plate, etc.) -->
+                    <div id="detailVisualSlot" class="detail-visual-slot is-hidden"></div>
+
+                    <div class="nutrient-detail-grid" id="detailBoxesGrid"></div>
+
+                    <div class="nutrient-detail-footer">
+                        <span class="source-attribution" id="detailSource"></span>
+                        <div class="detail-footer-links">
+                            <a href="/calculator" class="learn-more-btn">Open Calculator &rarr;</a>
+                            <a href="/meal-planner" class="learn-more-btn">Try Meal Planner &rarr;</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- No search results state -->
+                <div id="noResultsMsg" class="no-results-box is-hidden">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <p>No topics matched your search. Try searching for <strong>durian</strong>, <strong>maltodextrin</strong>, <strong>HbA1c</strong>, or <strong>symptoms</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Visual Reference Strip (Always visible below hub) -->
+        <section class="visual-strip">
+            <article class="nutrient-card">
+                <div class="plate-circle" aria-label="Suku Suku Separuh plate guide">
+                    <div class="plate-half">
+                        <span class="plate-frac">&frac12;</span>
+                        <span class="plate-label">Veg &amp; Fruit</span>
+                    </div>
+                    <div class="plate-quarters">
+                        <div class="plate-q-top">
+                            <span class="plate-q-num">&frac14;</span>
+                            <span class="plate-q-text">Carbs</span>
+                        </div>
+                        <div class="plate-q-bot">
+                            <span class="plate-q-num">&frac14;</span>
+                            <span class="plate-q-text">Protein</span>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="nutrient-name" style="margin-top:0.85rem;">Suku Suku Separuh (KKM)</h3>
+                <p class="nutrient-copy">Easy visual plate rule: &frac14; complex carbs, &frac14; lean protein, and &frac12; non-starchy vegetables &amp; fruit.</p>
+            </article>
+
+            <article class="nutrient-card">
+                <div class="hba1c-mini-scale">
+                    <div class="hba1c-seg seg-normal"><strong>&lt; 5.7%</strong><span>Normal</span></div>
+                    <div class="hba1c-seg seg-pre"><strong>5.7–6.4%</strong><span>Prediabetes</span></div>
+                    <div class="hba1c-seg seg-diab"><strong>&ge; 6.5%</strong><span>Diabetes</span></div>
+                </div>
+                <h3 class="nutrient-name" style="margin-top:0.85rem;">Quick HbA1c Reference</h3>
+                <p class="nutrient-copy">A blood test reflecting your average glucose over the past 2–3 months (general reference ranges; confirm with a doctor).</p>
+            </article>
+
+            <article class="nutrient-card is-sugar-card">
+                <div class="sugar-swap-row"><span>Teh Tarik (Regular)</span><strong>~18g sugar</strong></div>
+                <div class="sugar-swap-row is-smart" style="margin-top:0.45rem;"><span>Teh O Kosong</span><strong>0g sugar</strong></div>
+                <h3 class="nutrient-name" style="margin-top:0.85rem;">Hidden Sugars in Drinks</h3>
+                <p class="nutrient-copy">One sweet drink can take up most of the practical &le; 25g/day free-sugar target. Swap to <em>kurang manis</em> or <em>kosong</em>.</p>
+            </article>
+        </section>
+
+        <!-- Sources & Citations Footer Box -->
+        <section class="sources-box">
+            <h3><i class="fa-solid fa-book-medical"></i> Information Sources &amp; Medical Disclaimer</h3>
+            <p class="sources-disclaimer">This page is for educational awareness only and does not replace professional medical advice or diagnosis.</p>
+            <ul class="sources-list">
+                <li><strong>International Diabetes Federation (IDF)</strong> — Diabetes types, insulin management, HbA1c &amp; GDM guidelines: <a href="https://idf.org/managing-diabetes/insulin/" target="_blank" rel="noopener">idf.org/managing-diabetes/insulin/</a></li>
+                <li><strong>Diabic</strong> — Diabetes knowledge, symptoms, lifestyle &amp; Asian-friendly nutrition education: <a href="https://diabic.com/diabetes-knowledge" target="_blank" rel="noopener">diabic.com/diabetes-knowledge</a></li>
+                <li><strong>Ministry of Health Malaysia (KKM)</strong> — Pinggan Sihat Malaysia (<em>Suku Suku Separuh</em>) &amp; Malaysian Dietary Guidelines</li>
+                <li><strong>American Heart Association (AHA) / WHO</strong> — Practical free-sugar intake recommendations (&le; 25g/day target)</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="site-footer">NutriPlan &bull; Academic Final Year Project (FYP) Prototype &bull; Malaysia</footer>
+    <script src="/static/info.js"></script>
+</body>
+</html>

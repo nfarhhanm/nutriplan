@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriPlan - Daily Meal Planner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/base.css">
+    <link rel="stylesheet" href="/static/meal_planner.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="/dashboard" class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+                <span class="brand-name">NutriPlan</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/calculator">Nutrition Calculator</a>
+                <a href="/meal-planner" class="active">Meal Planner</a>
+                <a href="/info">Information</a>
+                <a href="/formula">Formulas</a>
+            </nav>
+            <a href="/profile" class="user-pill" id="navUserPill">
+                <span class="user-avatar-sm" id="navUserAvatar">FH</span>
+                <span id="navUserName">farah hanim</span>
+            </a>
+        </div>
+    </header>
+
+    <div id="toastBanner" class="toast-banner is-hidden" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <span id="toastMessage">Saved successfully.</span>
+    </div>
+
+    <main class="page-container">
+        <div class="planner-header-row">
+            <div>
+                <h1 class="page-title">Daily Meal <span class="italic-sage">Planner.</span></h1>
+                <p class="page-subtitle">Build a balanced day across Breakfast, Lunch, Dinner, and Snacks while keeping free sugar &le; 25g.</p>
+            </div>
+            <div class="planner-actions">
+                <button type="button" id="autoFillBtn" class="btn btn-outline">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Fill Daily Meal
+                </button>
+                <button type="button" id="syncDashboardBtn" class="btn btn-primary">
+                    <i class="fa-solid fa-rotate"></i> Sync to Dashboard Log
+                </button>
+            </div>
+        </div>
+
+        <section class="card mp-macro-container" aria-label="Daily Nutrition Budget">
+            <div class="planner-summary-strip">
+                <div id="budgetCalCard" class="summary-box summary-box--highlight">
+                    <span>Planned Calories</span>
+                    <strong id="plannedKcal">0 / 1,573</strong>
+                    <small>kcal</small>
+                </div>
+                <div class="summary-box"><span>Protein</span><strong id="plannedPro">0 / 98g</strong></div>
+                <div class="summary-box"><span>Carbohydrates</span><strong id="plannedCarb">0 / 177g</strong></div>
+                <div class="summary-box"><span>Fat</span><strong id="plannedFat">0 / 52g</strong></div>
+                <div class="summary-box"><span>Fibre</span><strong id="plannedFib">0 / 22g</strong></div>
+                <div id="budgetSugCard" class="summary-box"><span>Added Sugar</span><strong id="plannedSugar">0 / &le;25g</strong></div>
+            </div>
+
+            <div class="mp-inside-gi">
+                <div class="gi-widget-card" id="mpGlycemicWidget">
+                    <div class="gi-widget-top">
+                        <div>
+                            <h3 class="gi-title">Net Carbs &amp; Daily Glycemic Load</h3>
+                        </div>
+                        <div class="gi-net-carbs">
+                            <span class="gi-net-label">Net Carbs</span>
+                            <strong class="gi-net-value" id="mpNetCarbsValue">0.0 g</strong>
+                        </div>
+                    </div>
+
+                    <div class="gi-gl-header">
+                        <span class="gi-gl-label">Total Glycemic Load (Daily)</span>
+                        <span class="gi-gl-badge" id="mpGlBadge" data-level="low">Daily GL 0.0 &bull; Low</span>
+                    </div>
+
+                    <div class="gi-gl-bar-wrap">
+                        <div class="gi-gl-bar">
+                            <span class="gi-seg gi-seg--low"></span>
+                            <span class="gi-seg gi-seg--med"></span>
+                            <span class="gi-seg gi-seg--high"></span>
+                            <span class="gi-gl-marker" id="mpGlMarker" style="left: 0%;"></span>
+                        </div>
+                        <div class="gi-gl-scale">
+                            <span class="scale-low">Low (&le; 80)</span>
+                            <span class="scale-med">Moderate (81&ndash;100)</span>
+                            <span class="scale-high">High (&gt; 100)</span>
+                        </div>
+                    </div>
+
+                    <details class="gi-info-box">
+                        <summary class="gi-info-summary">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>What do Net Carbs, Glycemic Index (GI), and Daily Glycemic Load (GL) mean?</span>
+                        </summary>
+                        <div class="gi-info-grid">
+                            <div><strong>Net Carbs:</strong> Digestible carbohydrates in a food that are more likely to be absorbed and raise blood sugar.</div>
+                            <div><strong>GI (avg/meal):</strong> Speed of blood sugar rise (Low &le;55, Med 56&ndash;69, High &ge;70).</div>
+                            <div><strong>Daily GL:</strong> Total spike load (Low &le;80, Moderate 81&ndash;100, High &gt;100).</div>
+                        </div>
+                    </details>
+
+                    <p class="gi-warning-text" id="mpGlWarning"></p>
+                </div>
+
+                <div class="gi-rec-row">
+                    <div class="gi-rec-card gi-rec-card--reduce">
+                        <div class="gi-rec-heading gi-rec-heading--reduce">
+                            <i class="fa-solid fa-circle-minus"></i>
+                            <span>REDUCE</span>
+                        </div>
+                        <ul class="gi-rec-list" id="mpReduceList">
+                            <li>Calculating...</li>
+                        </ul>
+                    </div>
+
+                    <div class="gi-rec-card gi-rec-card--add">
+                        <div class="gi-rec-heading gi-rec-heading--add">
+                            <i class="fa-solid fa-circle-plus"></i>
+                            <span>ADD</span>
+                        </div>
+                        <ul class="gi-rec-list" id="mpAddList">
+                            <li>Calculating...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="planner-grid">
+            <div class="slots-column">
+                <div class="slots-header">
+                    <h2 class="sub-heading-bold">Your Daily Meal Slots</h2>
+                    <button type="button" id="clearSlotsBtn" class="clear-log-btn">Clear All Slots</button>
+                </div>
+                <div class="slots-stack" id="mealSlotsContainer"></div>
+            </div>
+
+            <section class="card planner-library-card">
+                <h2 class="card-heading-serif">Add Foods to Your Plan</h2>
+
+                <div class="filter-chips" id="foodFilterChips">
+                    <button type="button" class="filter-chip is-active" data-filter="All">All</button>
+                    <button type="button" class="filter-chip" data-filter="Low-GI">Low-GI / Diabetes-Friendly</button>
+                    <button type="button" class="filter-chip" data-filter="Malaysian">Malaysian Staples</button>
+                    <button type="button" class="filter-chip" data-filter="High Protein">High Protein</button>
+                    <button type="button" class="filter-chip" data-filter="Drinks & Snacks">Drinks &amp; Snacks</button>
+                </div>
+
+                <div class="food-db-list food-library-scroll" id="foodDbList"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">NutriPlan &bull; Academic Final Year Project (FYP) Prototype &bull; Malaysia</footer>
+    <script src="/static/meal_planner.js"></script>
+</body>
+</html>

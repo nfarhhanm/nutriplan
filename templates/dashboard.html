@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriPlan - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/base.css">
+    <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body class="app-body">
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="/dashboard" class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+                <span class="brand-name">NutriPlan</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/dashboard" class="active">Dashboard</a>
+                <a href="/calculator">Nutrition Calculator</a>
+                <a href="/meal-planner">Meal Planner</a>
+                <a href="/info">Information</a>
+                <a href="/formula">Formulas</a>
+            </nav>
+            <a href="/profile" class="user-pill" id="navUserPill">
+                <span class="user-avatar-sm" id="navUserAvatar">NP</span>
+                <span id="navUserName">Account</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header">
+            <h1 class="page-title" id="welcomeHeading">Good to see you, <span class="accent-italic">Nurul.</span></h1>
+            <p class="page-subtitle" id="todayDateSubtitle">Daily nutrition targets, logged meals, and profile summary.</p>
+        </div>
+
+        <section class="dashboard-grid">
+            <!-- Left: Targets & Macros -->
+            <div class="card">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">NUTRITION OVERVIEW</span>
+                        <h2 class="card-heading-serif">Today's Targets &amp; Intake</h2>
+                    </div>
+                    <span class="daily-plan-pill" id="planModePill">Daily plan</span>
+                </div>
+
+                <div class="target-summary-box">
+                    <div>
+                        <span class="target-label">Your daily target</span>
+                        <div class="target-kcal"><span id="dashTargetCalories">2,092</span><small>kcal</small></div>
+                    </div>
+                    <div class="target-right">
+                        <div class="consumed-meta">
+                            <span>CONSUMED / REMAINING</span>
+                            <div>
+                                <strong id="dashConsumedCalories">1,360 kcal</strong>
+                                <span class="remaining" id="dashRemainingCalories">/ 732 kcal left</span>
+                            </div>
+                        </div>
+                        <div class="progress-ring" id="calorieRing">
+                            <strong id="caloriePct">65%</strong>
+                            <small>of goal</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="macro-bars">
+                    <div>
+                        <div class="macro-bar-top">
+                            <span class="macro-name">Protein</span>
+                            <span class="macro-vals"><span id="progProText">90g</span> / <span id="goalProText">131g</span></span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill fill-protein" id="barProtein" style="width: 69%;"></div></div>
+                    </div>
+                    <div>
+                        <div class="macro-bar-top">
+                            <span class="macro-name">Carbohydrates</span>
+                            <span class="macro-vals"><span id="progCarbText">139g</span> / <span id="goalCarbText">235g</span></span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill fill-carbs" id="barCarbs" style="width: 59%;"></div></div>
+                    </div>
+                    <div>
+                        <div class="macro-bar-top">
+                            <span class="macro-name">Fat</span>
+                            <span class="macro-vals"><span id="progFatText">47g</span> / <span id="goalFatText">70g</span></span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill fill-fat" id="barFat" style="width: 67%;"></div></div>
+                    </div>
+                    <div>
+                        <div class="macro-bar-top">
+                            <span class="macro-name">Fibre</span>
+                            <span class="macro-vals"><span id="progFibText">26g</span> / <span id="goalFibText">29g</span></span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill fill-fibre" id="barFibre" style="width: 90%;"></div></div>
+                    </div>
+                    <div>
+                        <div class="macro-bar-top">
+                            <span class="macro-name">Free Sugar</span>
+                            <span class="macro-vals"><span id="progSugarText">20g</span> / &le; <span id="goalSugarText">25g</span></span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill fill-sugar" id="barSugar" style="width: 80%;"></div></div>
+                    </div>
+                </div>
+
+                <div class="sugar-callout">
+                    <div class="sugar-icon"><i class="fa-solid fa-droplet"></i></div>
+                    <div>
+                        <strong>Sugar awareness</strong>
+                        <p id="sugarAwarenessText">Keep free sugars within your personalised daily range (20g / 25g used).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Food Tracker + Quick-Log + Integrated Profile Card -->
+            <div class="right-stack">
+                <div class="card">
+                    <div class="panel-header">
+                        <div>
+                            <span class="eyebrow">FOOD TRACKER</span>
+                            <h2 class="card-heading-serif">Today's Logged Meals</h2>
+                        </div>
+                        <a href="/meal-planner" class="btn btn-primary">+ Open Planner</a>
+                    </div>
+
+                    <div class="logged-meals-scroll" id="dashMealsList">
+                        <div class="logged-meal-card">
+                            <div>
+                                <div><span class="meal-slot-badge">Breakfast</span><strong>Rolled Oats with Chia Seeds &amp; Berries</strong></div>
+                                <span class="meal-meta">320 kcal &bull; 12g P &bull; 46g C &bull; 5g Sugar</span>
+                            </div>
+                            <button type="button" class="delete-icon-btn" aria-label="Delete meal"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="tracker-footer">
+                        <span class="sync-note">Synced with Meal Planner</span>
+                        <button type="button" class="clear-log-btn" id="clearLogBtn">Clear Today's Log</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <span class="eyebrow">QUICK-LOG YOUR MEALS</span>
+                    <div class="quick-log-grid" id="quickLogGrid">
+                        <button type="button" class="quick-meal-btn" data-meal="ikan-bakar">
+                            <strong>Ikan Bakar &amp; Brown Rice</strong>
+                            <span>420 kcal &bull; 34g P &bull; 2g Sugar</span>
+                        </button>
+                        <button type="button" class="quick-meal-btn" data-meal="nasi-lemak">
+                            <strong>Nasi Lemak (Controlled)</strong>
+                            <span>450 kcal &bull; 56g C &bull; 6g Sugar</span>
+                        </button>
+                        <button type="button" class="quick-meal-btn" data-meal="roti-canai">
+                            <strong>Roti Canai &amp; Dhal</strong>
+                            <span>350 kcal &bull; 44g C &bull; 2g Sugar</span>
+                        </button>
+                        <button type="button" class="quick-meal-btn" data-meal="teh-tarik">
+                            <strong>Teh Tarik Kurang Manis</strong>
+                            <span>110 kcal &bull; <span class="sugar-warn-text">12g Sugar</span></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">NutriPlan &bull; Academic Final Year Project (FYP) Prototype &bull; Malaysia</footer>
+    <script src="/static/dashboard.js"></script>
+</body>
+</html>

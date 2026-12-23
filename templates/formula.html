@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriPlan - Clinical &amp; Nutritional Formulas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/base.css">
+    <link rel="stylesheet" href="/static/formula.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="/dashboard" class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+                <span class="brand-name">NutriPlan</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/calculator">Nutrition Calculator</a>
+                <a href="/meal-planner">Meal Planner</a>
+                <a href="/info">Information</a>
+                <a href="/formula" class="active">Formulas</a>
+            </nav>
+            <a href="/profile" class="user-pill" id="navUserPill">
+                <span class="user-avatar-sm" id="navUserAvatar">NP</span>
+                <span id="navUserName">Account</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header max-w-700">
+            <h1 class="page-title">Clinical <span class="italic-sage">&amp;</span> nutritional formulas.</h1>
+            <p class="page-subtitle">Every number in NutriPlan is derived from established clinical nutrition equations and WHO / Malaysian dietary reference guidelines.</p>
+        </div>
+
+        <section class="formula-hero-box">
+            <div class="formula-hero-head">
+                <div>
+                    <span class="eyebrow-light">LIVE CALCULATION TRACE</span>
+                    <h2 class="formula-hero-title">Your Numbers Plugged Into Each Formula</h2>
+                </div>
+                <button type="button" id="refreshTraceBtn" class="btn-formula-refresh">
+                    <i class="fa-solid fa-rotate"></i> Refresh With My Current Profile
+                </button>
+            </div>
+            <div class="formula-steps-grid">
+                <div class="formula-step-card">
+                    <span>1. YOUR BMI</span>
+                    <p id="traceBmiEq">72kg &divide; (1.68m)&sup2;</p>
+                    <strong id="traceBmiVal">= 25.5 kg/m&sup2; (Overweight)</strong>
+                </div>
+                <div class="formula-step-card">
+                    <span id="traceBmrLabel">2. YOUR BMR (FEMALE)</span>
+                    <p id="traceBmrEq">(10&times;72) + (6.25&times;168) &minus; (5&times;32) &minus; 161</p>
+                    <strong id="traceBmrVal">= 1,449 kcal/day</strong>
+                </div>
+                <div class="formula-step-card">
+                    <span>3. TDEE &times; STRESS</span>
+                    <p id="traceTdeeEq">1449 &times; 1.375 &times; 1.05 (Moderate)</p>
+                    <strong id="traceTdeeVal">= 2,092 kcal/day</strong>
+                </div>
+                <div class="formula-step-card">
+                    <span>4. DAILY MACRO SPLIT</span>
+                    <p id="traceMacroEq">P: 131g &bull; C: 235g &bull; F: 70g</p>
+                    <strong id="traceMacroVal">Fibre: 29g &bull; Sugar &le;25g</strong>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid-2-cols">
+            <article class="card formula-card">
+                <div class="formula-card-top">
+                    <span class="badge badge-sage">Equation 01</span>
+                    <span class="muted-inline">Anthropometry</span>
+                </div>
+                <h2 class="formula-card-title">Body Mass Index (BMI)</h2>
+                <div class="formula-code">BMI = Weight (kg) &divide; [ Height (m) ]&sup2;</div>
+                <p class="formula-card-copy">NutriPlan displays both WHO thresholds and <strong>Asian / Malaysian Ministry of Health (CPG)</strong> risk cut-offs.</p>
+                <div class="table-responsive">
+                    <table class="bmi-table">
+                        <thead>
+                            <tr><th>Category</th><th>Asian / Malaysian Ref</th><th>WHO Global Ref</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Underweight</td><td>&lt; 18.5 kg/m&sup2;</td><td>&lt; 18.5 kg/m&sup2;</td></tr>
+                            <tr><td>Normal / Healthy</td><td>18.5 &ndash; 22.9 kg/m&sup2;</td><td>18.5 &ndash; 24.9 kg/m&sup2;</td></tr>
+                            <tr class="is-highlight"><td>Overweight (At Risk)</td><td>23.0 &ndash; 27.4 kg/m&sup2;</td><td>25.0 &ndash; 29.9 kg/m&sup2;</td></tr>
+                            <tr><td>Obese Range</td><td>&ge; 27.5 kg/m&sup2;</td><td>&ge; 30.0 kg/m&sup2;</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <article class="card formula-card">
+                <div class="formula-card-top">
+                    <span class="badge badge-sage">Equation 02</span>
+                    <span class="muted-inline">Resting Energy</span>
+                </div>
+                <h2 class="formula-card-title">Basal Metabolic Rate (Mifflin-St Jeor)</h2>
+                <div class="formula-code">
+                    <span class="formula-subtag">MALE FORMULA</span>
+                    BMR = (10 &times; weight_kg) + (6.25 &times; height_cm) &minus; (5 &times; age) + 5
+                </div>
+                <div class="formula-code">
+                    <span class="formula-subtag">FEMALE FORMULA</span>
+                    BMR = (10 &times; weight_kg) + (6.25 &times; height_cm) &minus; (5 &times; age) &minus; 161
+                </div>
+                <p class="formula-card-copy">Validated by the Academy of Nutrition and Dietetics for estimating resting energy expenditure.</p>
+            </article>
+
+            <article class="card formula-card">
+                <div class="formula-card-top">
+                    <span class="badge badge-sage">Equation 03</span>
+                    <span class="muted-inline">Total Daily Expenditure</span>
+                </div>
+                <h2 class="formula-card-title">Total Daily Energy Expenditure (TDEE)</h2>
+                <div class="formula-code">TDEE = BMR &times; Activity Factor &times; Stress Factor</div>
+                <div class="table-responsive">
+                    <table class="bmi-table">
+                        <thead>
+                            <tr><th>Activity Multipliers</th><th>Lifestyle Stress Factors</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Sedentary: <strong>1.20</strong></td><td>Low Stress: <strong>1.00</strong></td></tr>
+                            <tr><td>Light (1&ndash;3x/wk): <strong>1.375</strong></td><td>Moderate Stress: <strong>1.05</strong></td></tr>
+                            <tr><td>Moderate (3&ndash;5x/wk): <strong>1.55</strong></td><td>High Stress: <strong>1.10</strong></td></tr>
+                            <tr><td>Very Active (6&ndash;7x/wk): <strong>1.725</strong></td><td>Very High Stress: <strong>1.15</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <article class="card formula-card">
+                <div class="formula-card-top">
+                    <span class="badge badge-sage">Equation 04</span>
+                    <span class="muted-inline">Macro &amp; Sugar Targets</span>
+                </div>
+                <h2 class="formula-card-title">Macronutrient &amp; Sugar Conversions</h2>
+                <div class="formula-code">
+                    Protein (g) = (Target_kcal &times; 0.25) &divide; 4 kcal/g<br>
+                    Carbs (g) = (Target_kcal &times; 0.45) &divide; 4 kcal/g<br>
+                    Fat (g) = (Target_kcal &times; 0.30) &divide; 9 kcal/g<br>
+                    Fibre (g) = (Target_kcal &divide; 1,000) &times; 14g<br>
+                    <span class="sugar-line">Free Sugar &le; 25g/day (WHO Conditional Guideline)</span>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">NutriPlan &bull; Academic Final Year Project (FYP) Prototype &bull; Malaysia</footer>
+    <script src="/static/formula.js"></script>
+</body>
+</html>
