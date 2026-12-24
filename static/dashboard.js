@@ -95,7 +95,7 @@ function syncHeaderUserPill() {
 async function hydrateUserFromServer() {
     try {
         const prevUser = getActiveUser();
-        const res = await fetch("/api/me");
+        const res = await fetch("/api/me", { credentials: "include" });
         const data = await res.json();
         if (!data.authenticated || !data.user) return;
 
@@ -108,8 +108,7 @@ async function hydrateUserFromServer() {
         localStorage.setItem("nutriplan_active_user", JSON.stringify(data.user));
         localStorage.setItem("nutriplan_session_user", JSON.stringify(data.user));
 
-        const histRes = await fetch("/api/target-history");
-        const histData = await histRes.json();
+        const histRes = await fetch("/api/target-history", { credentials: "include" }); const histData = await histRes.json();
         if (histData.success && Array.isArray(histData.history) && histData.history.length > 0) {
             const latest = histData.history[0];
             const existing = getSavedProfile() || {};
@@ -334,7 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
     hydrateUserFromServer();
 
     document.getElementById("resetWaterBtn")?.addEventListener("click", () => {
-        localStorage.setItem(WATER_STORAGE_KEY, "0");
+        localStorage.setItem(scopedKey(WATER_STORAGE_KEY, "0"));
         renderWaterTracker();
     });
 

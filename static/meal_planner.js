@@ -287,7 +287,10 @@ function classifyDailyGL(totalGl) {
 
 function syncHeaderUser() {
     try {
-        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        const raw =
+            localStorage.getItem("nutriplan_active_user") ||
+            localStorage.getItem(SESSION_KEY);
+        const s = JSON.parse(raw || "null");
         if (!s || !s.name) return;
         const initials = s.name.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "FH";
         const av = document.getElementById("navUserAvatar");
@@ -295,6 +298,31 @@ function syncHeaderUser() {
         if (av) av.textContent = initials;
         if (nm) nm.textContent = s.name;
     } catch { }
+}
+
+async function hydratePlannerTargetsFromServer() {
+    try {
+        const meRes = await fetch("/api/me", { credentials: "include" });
+        const me = await meRes.json();
+        if (me.authenticated && me.user) {
+            localStorage.setItem("nutriplan_active_user", JSON.stringify(me.user));
+            localStorage.setItem(SESSION_KEY, JSON.stringify(me.user));
+            syncHeaderUser();
+        }
+
+        const histRes = await fetch("/api/target-history", { credentials: "include" });
+        const hist = await histRes.json();
+        if (hist.success && Array.isArray(hist.history) && hist.history.length > 0) {
+            const latest = hist.history[0];
+            const key = scopedPlannerKey(PROFILE_KEY);
+            const existing = JSON.parse(localStorage.getItem(key) || "null") || {};
+            localStorage.setItem(key, JSON.stringify({ ...existing, ...latest }));
+            renderBudget();
+            window.refreshNutriPlanGlycemic();
+        }
+    } catch {
+        // Offline fallback
+    }
 }
 
 function renderSlots() {
@@ -516,6 +544,7 @@ function renderAll() {
 document.addEventListener("DOMContentLoaded", () => {
     syncHeaderUser();
     renderAll();
+    hydratePlannerTargetsFromServer();
 
     document.getElementById("foodFilterChips")?.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-filter]");

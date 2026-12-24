@@ -276,6 +276,38 @@ document.addEventListener("DOMContentLoaded", async () => {
         updateTargetsUI(latestHistory);
         populateFormFromProfile(latestHistory);
         localStorage.setItem(getProfileKey(), JSON.stringify({ ...latestHistory, hasCalculatedTargets: true }));
+    } else if (savedProfile && (savedProfile.weight_kg ?? savedProfile.weight) && (savedProfile.height_cm ?? savedProfile.height)) {
+        const stress = String(savedProfile.stress || "moderate").toLowerCase();
+        const autoPayload = {
+            age: Number(savedProfile.age) || 32,
+            gender: String(savedProfile.gender || "female").toLowerCase(),
+            height_cm: Number(savedProfile.height_cm ?? savedProfile.height),
+            weight_kg: Number(savedProfile.weight_kg ?? savedProfile.weight),
+            hba1c: savedProfile.hba1c ?? null,
+            activity_level: savedProfile.activity_level || "lightly active",
+            stress,
+            stress_factor: STRESS_FACTOR_MAP[stress] ?? 1.05,
+            goal: savedProfile.goal || "maintain",
+        };
+        setTextIfExists("calcStatus", "Calculating initial targets from your survey...");
+        try {
+            const res = await fetch("/api/predict-targets", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify(autoPayload),
+            });
+            const data = await res.json();
+            if (data && data.success) {
+                const merged = { ...savedProfile, ...autoPayload, ...data, hasCalculatedTargets: true };
+                updateTargetsUI(merged);
+                localStorage.setItem(getProfileKey(), JSON.stringify(merged));
+                saveMacroHistoryEntry(merged);
+                setTextIfExists("calcStatus", "Initial targets calculated from your survey.");
+            }
+        } catch {
+            // Keep blank if offline
+        }
     }
 
     const form = document.getElementById("calculatorForm");

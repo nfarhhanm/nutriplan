@@ -160,7 +160,7 @@ function uncheckNone() {
     document.getElementById('condNone').checked = false;
 }
 
-function handleSurveySubmit(event) {
+async function handleSurveySubmit(event) {
     event.preventDefault();
 
     if (!validateStep(1)) {
@@ -233,6 +233,57 @@ function handleSurveySubmit(event) {
         otherCondition: document.getElementById('otherCondition').value.trim(),
         hasCalculatedTargets: false,
     };
+
+    const payload = {
+        age,
+        gender,
+        height_cm: height,
+        weight_kg: weight,
+        hba1c,
+        activity_level: activityLevel,
+        stress: stress.toLowerCase(),
+        stress_factor: stressFactor,
+        goal: 'maintain',
+    };
+
+    try {
+        const res = await fetch('/api/predict-targets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data && data.success) {
+            const merged = {
+                ...profileData,
+                ...data,
+                hasCalculatedTargets: true,
+                autoCalculatedFromSurvey: true,
+            };
+            localStorage.setItem(scopedKey('nutriplan_user_profile'), JSON.stringify(merged));
+
+            const historyKey = scopedKey('nutriplan_macro_history');
+            const existingHistory = JSON.parse(localStorage.getItem(historyKey) || '[]');
+            const record = {
+                id: Date.now(),
+                savedAt: new Date().toLocaleDateString('en-MY', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                }),
+                ...merged,
+            };
+            existingHistory.unshift(record);
+            localStorage.setItem(historyKey, JSON.stringify(existingHistory.slice(0, 10)));
+            window.location.href = '/dashboard';
+            return;
+        }
+    } catch {
+        // Offline / fallback to local profile save
+    }
 
     localStorage.setItem(scopedKey('nutriplan_user_profile'), JSON.stringify(profileData));
     window.location.href = '/dashboard';
