@@ -10,21 +10,24 @@ from flask import Flask, jsonify, render_template, request, session
 from flask_cors import CORS
 from werkzeug.security import check_password_hash, generate_password_hash
 
-GOOGLE_CLIENT_ID = "663354609898-vrkji9cn1ev6bn2urppdvriar3evqj1d.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = os.environ.get(
+    "GOOGLE_CLIENT_ID",
+    "663354609898-vrkji9cn1ev6bn2urppdvriar3evqj1d.apps.googleusercontent.com",
+)
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 CORS(app, supports_credentials=True)
 
 # ==========================================
-# 1. MYSQL CONFIGURATION (XAMPP / Laragon)
+# 1. MYSQL CONFIGURATION (Local defaults + Env overrides for hosting)
 # ==========================================
 DB_CONFIG = {
-    "host": "localhost",
-    "port": 3306,
-    "user": "root",
-    "password": "",
-    "database": "nutriplan_db",
+    "host": os.environ.get("DB_HOST", "localhost"),
+    "port": int(os.environ.get("DB_PORT", "3306")),
+    "user": os.environ.get("DB_USER", "root"),
+    "password": os.environ.get("DB_PASSWORD", ""),
+    "database": os.environ.get("DB_NAME", "nutriplan_db"),
 }
 
 
@@ -175,6 +178,7 @@ ACTIVITY_MULTIPLIERS = {
     "very active": 1.725,
 }
 
+
 def parse_hba1c(val) -> float | None:
     if val is None or str(val).strip() == "":
         return None
@@ -182,7 +186,7 @@ def parse_hba1c(val) -> float | None:
         num = float(val)
     except (TypeError, ValueError):
         return None
-    if num != num:  # NaN guard
+    if num != num:
         return None
     return max(3.0, min(20.0, round(num, 2)))
 
@@ -191,6 +195,7 @@ def get_carb_ratio(hba1c: float | None, goal: str = "maintain") -> float:
     if hba1c is not None and hba1c >= 7.0:
         return 0.45
     return 0.50
+
 
 def run_ml_calorie_prediction(data: dict) -> dict:
     age = float(data.get("age", 32))
@@ -341,7 +346,6 @@ def nutriplan_merged_pipeline(
     if protein < bench["Protein"]:
         add_items.append(f"Lean protein by +{bench['Protein'] - protein:.1f}g (fish, eggs, tofu)")
 
-    # QA guard: class 0 had low recall in Colab, so pair ML suitability with GL band & benchmark warnings
     effective_suitable = bool(suitable_flag == 1) and gl_band["level"] != "High" and len(warnings) == 0
 
     catalog_match = None
@@ -364,7 +368,6 @@ def nutriplan_merged_pipeline(
             }
 
     target_summary = run_ml_calorie_prediction(user_input) if user_input else None
-
     exch_bolus = calculate_carb_exchanges_and_bolus(carbs, meal_input.get("ICR"))
 
     return {
@@ -689,33 +692,31 @@ def api_predict_targets():
         cursor = conn.cursor()
         try:
             cursor.execute(
-                cursor.execute(
                 """
                 INSERT INTO user_targets
                 (user_id, age, gender, height_cm, weight_kg, hba1c, activity_level, stress, goal, diabetes_aware,
                  bmi, bmr_kcal, target_calories_kcal, carbs_g, protein_g, fat_g, fiber_g, sugar_limit_g)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-                    (
-                        session.get("user_id"),
-                        int(float(data.get("age", 32))),
-                        str(data.get("gender", "female")),
-                        float(data.get("height_cm", 168)),
-                        float(data.get("weight_kg", 72)),
-                        ml_res["hba1c"],
-                        ml_res["activity_level"],
-                        ml_res["stress"],
-                        ml_res["goal"],
-                        1,
-                        ml_res["bmi"],
-                        ml_res["bmr"],
-                        t["calories"],
-                        t["carbs"],
-                        t["protein"],
-                        t["fat"],
-                        t["fibre"],
-                        t["sugarLimit"],
-                    ),
+                (
+                    session.get("user_id"),
+                    int(float(data.get("age", 32))),
+                    str(data.get("gender", "female")),
+                    float(data.get("height_cm", 168)),
+                    float(data.get("weight_kg", 72)),
+                    ml_res["hba1c"],
+                    ml_res["activity_level"],
+                    ml_res["stress"],
+                    ml_res["goal"],
+                    1,
+                    ml_res["bmi"],
+                    ml_res["bmr"],
+                    t["calories"],
+                    t["carbs"],
+                    t["protein"],
+                    t["fat"],
+                    t["fibre"],
+                    t["sugarLimit"],
                 ),
             )
             conn.commit()
@@ -782,6 +783,7 @@ def api_target_history():
         cursor.close()
         conn.close()
 
+
 @app.route("/api/target-history", methods=["DELETE"])
 def api_delete_target_history():
     user_id = session.get("user_id")
@@ -804,6 +806,7 @@ def api_delete_target_history():
     finally:
         cursor.close()
         conn.close()
+
 
 @app.route("/api/target-history/<int:target_id>", methods=["DELETE"])
 def api_delete_target_history_item(target_id: int):
@@ -829,6 +832,7 @@ def api_delete_target_history_item(target_id: int):
     finally:
         cursor.close()
         conn.close()
+
 
 @app.route("/api/analyze-meal", methods=["POST"])
 def api_analyze_meal():
@@ -904,4 +908,4 @@ def api_analyze_meal():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=os.environ.get("FLASK_DEBUG") == "1")
