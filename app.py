@@ -909,6 +909,71 @@ def api_analyze_meal():
         }
     )
 
+@app.route("/api/sync-meals", methods=["POST"])
+def api_sync_meals():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "db_saved": False, "error": "Guest session"}), 200
+
+    data = request.get_json(force=True) or {}
+    meals = data.get("meals") or []
+
+    conn = get_db_connection()
+    if conn is None:
+        return jsonify({"success": False, "db_saved": False, "error": "MySQL unavailable"}), 500
+
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "DELETE FROM meal_logs WHERE user_id = %s AND DATE(created_at) = CURDATE()",
+            (user_id,),
+        )
+        for m in meals:
+            meal_type = str(m.get("meal_type") or m.get("slot") or "Lunch")
+            food_name = str(m.get("food_name") or m.get("name") or "Planned Meal")
+            calories_val = _parse_meal_num(m, "Calories", 0.0)
+            carbs_val = _parse_meal_num(m, "Carbs", 0.0)
+            protein_val = _parse_meal_num(m, "Protein", 0.0)
+            fat_val = _parse_meal_num(m, "Fat", 0.0)
+            fiber_val = _parse_meal_num(m, "Fiber", 0.0)
+            gi_val = _parse_meal_num(m, "Glycemic_Index", 55.0)
+            net_carbs = max(0.0, carbs_val - fiber_val)
+            gl = (gi_val * net_carbs) / 100.0
+
+            cursor.execute(
+                """
+                INSERT INTO meal_logs
+                (user_id, meal_type, food_name, calories, carbs_g, protein_g, fat_g, fiber_g,
+                 glycemic_index, net_carbs_g, glycemic_load, diabetes_suitable,
+                 suitability_confidence_pct, reduce_advice, add_advice)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    user_id,
+                    meal_type,
+                    food_name,
+                    calories_val,
+                    carbs_val,
+                    protein_val,
+                    fat_val,
+                    fiber_val,
+                    gi_val,
+                    net_carbs,
+                    gl,
+                    1 if gl < 20.0 and gi_val <= 55.0 else 0,
+                    0.0,
+                    "",
+                    "",
+                ),
+            )
+        conn.commit()
+        return jsonify({"success": True, "db_saved": True, "count": len(meals)})
+    except Error as err:
+        print(f"[MySQL Sync Meals Error] {err}", flush=True)
+        return jsonify({"success": False, "db_saved": False, "error": "Failed to sync meals."}), 500
+    finally:
+        cursor.close()
+        conn.close()
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=os.environ.get("FLASK_DEBUG") == "1")

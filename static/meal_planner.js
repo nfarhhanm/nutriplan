@@ -188,11 +188,12 @@ const FOOD_LIBRARY = [
     { "id": "walnuts", "name": "Walnuts", "category": "Low-GI", "calories": 654.0, "protein": 15.2, "carbs": 13.7, "fat": 65.2, "fibre": 6.7, "sugar": 1.1, "gi": "Low GI" },
     { "id": "watermelon", "name": "Watermelon", "category": "Drinks & Snacks", "calories": 30.0, "protein": 0.6, "carbs": 8.0, "fat": 0.2, "fibre": 0.6, "sugar": 5.2, "gi": "High GI" },
     { "id": "whole-wheat-bread", "name": "Whole Wheat Bread", "category": "Malaysian", "calories": 79.0, "protein": 2.9, "carbs": 15.4, "fat": 1.0, "fibre": 2.7, "sugar": 1.2, "gi": "Medium GI" },
-    { "id": "yong-tau-foo-clear", "name": "Yong Tau Foo (Clear Soup, Tofu & Greens)", "category": "Low-GI", "calories": 340.0, "protein": 24.0, "carbs": 34.0, "fat": 10.0, "fibre": 6.0, "sugar": 3.0, "gi": "Low GI" },
+    { "id": "yong-tau-foo-clear", "name": "Yong Tau Foo (Clear Soup, Tofu & Greens)", "category": "Low-GI", "calories": 340.0, "protein": 24.0, "carbs": 34.0, "fat": 10.0, "fibre": 6.0, "sugar": 3.0, "gi": "Low GI" }
 ];
 
 const SLOTS = ["Breakfast", "Lunch", "Dinner", "Snacks"];
 let currentFilter = "All";
+let dbSyncTimer = null;
 
 function showToast(msg) {
     const banner = document.getElementById("toastBanner");
@@ -240,9 +241,70 @@ function getMealPlan() {
     return empty;
 }
 
-function saveMealPlan(plan) {
+function giLabelToNumber(gi) {
+    if (typeof gi === "number" && Number.isFinite(gi)) return gi;
+    if (gi === "High GI") return 70;
+    if (gi === "Medium GI") return 60;
+    return 50;
+}
+
+function buildDashboardLogFromPlan(plan) {
+    const log = [];
+    SLOTS.forEach((slot) => {
+        (plan[slot] || []).forEach((item, idx) => {
+            const giLabel = item.gi || "Low GI";
+            log.push({
+                uid: item.uid || `mp-${slot}-${item.id || idx}`,
+                meal_type: slot,
+                slot,
+                food_name: item.name,
+                name: item.name,
+                Calories: Number(item.calories) || 0,
+                Protein: Number(item.protein) || 0,
+                Carbs: Number(item.carbs) || 0,
+                Fat: Number(item.fat) || 0,
+                Fiber: Number(item.fibre) || 0,
+                Sugar: Number(item.sugar) || 0,
+                Glycemic_Index: giLabelToNumber(giLabel),
+                gi: giLabel
+            });
+        });
+    });
+    return log;
+}
+
+async function persistMealsToDb(log) {
+    try {
+        await fetch("/api/sync-meals", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ meals: log })
+        });
+    } catch {
+        // LocalStorage sync already succeeded
+    }
+}
+
+function syncMealPlanToDashboard(plan, { immediateDb = false } = {}) {
+    const log = buildDashboardLogFromPlan(plan);
+    localStorage.setItem(scopedPlannerKey(LOGGED_MEALS_KEY), JSON.stringify(log));
+    localStorage.setItem(scopedPlannerKey(DAILY_LOG_KEY), JSON.stringify(log));
+
+    clearTimeout(dbSyncTimer);
+    if (immediateDb) {
+        return persistMealsToDb(log);
+    }
+    dbSyncTimer = setTimeout(() => {
+        persistMealsToDb(log);
+    }, 500);
+    return Promise.resolve(log);
+}
+
+function saveMealPlan(plan, { immediateDb = false } = {}) {
     localStorage.setItem(scopedPlannerKey(PLAN_RESET_FLAG), "1");
     localStorage.setItem(scopedPlannerKey(MEAL_PLAN_KEY), JSON.stringify(plan));
+    return syncMealPlanToDashboard(plan, { immediateDb });
 }
 
 function getSlotIcon(slot) {
@@ -250,13 +312,6 @@ function getSlotIcon(slot) {
     if (slot === "Lunch") return "fa-bowl-food";
     if (slot === "Dinner") return "fa-moon";
     return "fa-mug-hot";
-}
-
-function giLabelToNumber(gi) {
-    if (typeof gi === "number" && Number.isFinite(gi)) return gi;
-    if (gi === "High GI") return 70;
-    if (gi === "Medium GI") return 60;
-    return 50;
 }
 
 function getMealWeightedGI(items) {
@@ -543,6 +598,8 @@ function renderAll() {
 
 document.addEventListener("DOMContentLoaded", () => {
     syncHeaderUser();
+    const initialPlan = getMealPlan();
+    syncMealPlanToDashboard(initialPlan);
     renderAll();
     hydratePlannerTargetsFromServer();
 
@@ -563,10 +620,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const slot = btn.getAttribute("data-slot");
         if (!food || !slot) return;
         const plan = getMealPlan();
-        plan[slot].push({ ...food });
+        plan[slot].push({ ...food, uid: `${food.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` });
         saveMealPlan(plan);
         renderAll();
-        showToast(`Added "${food.name}" to ${slot}`);
+        showToast(`Added "${food.name}" to ${slot} & synced to Dashboard.`);
     });
 
     document.getElementById("mealSlotsContainer")?.addEventListener("click", (e) => {
@@ -579,74 +636,15 @@ document.addEventListener("DOMContentLoaded", () => {
             plan[slot].splice(idx, 1);
             saveMealPlan(plan);
             renderAll();
+            showToast(`Removed item from ${slot} & synced Dashboard.`);
         }
     });
 
     document.getElementById("clearSlotsBtn")?.addEventListener("click", () => {
-        saveMealPlan(getEmptyPlan());
+        const empty = getEmptyPlan();
+        saveMealPlan(empty, { immediateDb: true });
         renderAll();
-        showToast("Cleared all meal planner slots.");
-    });
-
-    document.getElementById("autoFillBtn")?.addEventListener("click", () => {
-        const sets = buildLowGiAutoFillSets();
-
-        if (!sets.length) {
-            const lowGiPool = FOOD_LIBRARY.filter((f) => f.gi === "Low GI");
-            const pick = (offset) => lowGiPool[(Math.floor(Math.random() * lowGiPool.length) + offset) % lowGiPool.length];
-            const fallbackPlan = {
-                Breakfast: [pick(0)].filter(Boolean),
-                Lunch: [pick(1)].filter(Boolean),
-                Dinner: [pick(2)].filter(Boolean),
-                Snacks: [pick(3), getLowGiFoodById("teh-o-kosong")].filter(Boolean)
-            };
-            saveMealPlan(fallbackPlan);
-            renderAll();
-            showToast("Auto-filled a Low-GI meal set (no High-GI foods).");
-            return;
-        }
-
-        lastAutoFillPresetIndex = (lastAutoFillPresetIndex + 1) % sets.length;
-        const chosen = sets[lastAutoFillPresetIndex];
-
-        saveMealPlan(chosen.plan);
-        renderAll();
-        showToast(`Auto-filled ${chosen.name} (Low-GI only).`);
-    });
-
-    document.getElementById("syncDashboardBtn")?.addEventListener("click", () => {
-        const plan = getMealPlan();
-        const log = [];
-        SLOTS.forEach((slot) => {
-            (plan[slot] || []).forEach((item, idx) => {
-                log.push({
-                    uid: `sync-${slot}-${idx}-${Date.now()}`,
-                    meal_type: slot,
-                    slot,
-                    food_name: item.name,
-                    name: item.name,
-                    Calories: Number(item.calories) || 0,
-                    Protein: Number(item.protein) || 0,
-                    Carbs: Number(item.carbs) || 0,
-                    Fat: Number(item.fat) || 0,
-                    Fiber: Number(item.fibre) || 0,
-                    Sugar: Number(item.sugar) || 0,
-                    Glycemic_Index: item.gi
-                });
-            });
-        });
-
-        if (log.length === 0) {
-            showToast("Add at least one meal before syncing.");
-            return;
-        }
-
-        localStorage.setItem(scopedPlannerKey(LOGGED_MEALS_KEY), JSON.stringify(log));
-        localStorage.setItem(scopedPlannerKey(DAILY_LOG_KEY), JSON.stringify(log));
-        showToast(`Synced ${log.length} planned meals to Dashboard.`);
-        setTimeout(() => {
-            window.location.href = "/dashboard";
-        }, 250);
+        showToast("Cleared all meal planner slots & Dashboard log.");
     });
 
     let lastAutoFillPresetIndex = -1;
@@ -692,7 +690,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         ];
 
-        const validSets = candidateSets
+        return candidateSets
             .map((preset) => {
                 const plan = {
                     Breakfast: (preset.Breakfast || []).map(getLowGiFoodById).filter(Boolean),
@@ -709,7 +707,45 @@ document.addEventListener("DOMContentLoaded", () => {
                 SLOTS.every((s) => entry.plan[s].length > 0) &&
                 entry.totalSugar <= sugarCap
             );
-
-        return validSets;
     }
+
+    document.getElementById("autoFillBtn")?.addEventListener("click", () => {
+        const sets = buildLowGiAutoFillSets();
+
+        if (!sets.length) {
+            const lowGiPool = FOOD_LIBRARY.filter((f) => f.gi === "Low GI");
+            const pick = (offset) => lowGiPool[(Math.floor(Math.random() * lowGiPool.length) + offset) % lowGiPool.length];
+            const fallbackPlan = {
+                Breakfast: [pick(0)].filter(Boolean),
+                Lunch: [pick(1)].filter(Boolean),
+                Dinner: [pick(2)].filter(Boolean),
+                Snacks: [pick(3), getLowGiFoodById("teh-o-kosong")].filter(Boolean)
+            };
+            saveMealPlan(fallbackPlan);
+            renderAll();
+            showToast("Auto-filled a Low-GI meal set & synced Dashboard.");
+            return;
+        }
+
+        lastAutoFillPresetIndex = (lastAutoFillPresetIndex + 1) % sets.length;
+        const chosen = sets[lastAutoFillPresetIndex];
+
+        saveMealPlan(chosen.plan);
+        renderAll();
+        showToast(`Auto-filled ${chosen.name} & synced Dashboard.`);
+    });
+
+    document.getElementById("syncDashboardBtn")?.addEventListener("click", async () => {
+        const plan = getMealPlan();
+        const log = buildDashboardLogFromPlan(plan);
+        if (log.length === 0) {
+            showToast("Add at least one meal before syncing.");
+            return;
+        }
+        await syncMealPlanToDashboard(plan, { immediateDb: true });
+        showToast(`Synced ${log.length} planned meals to Dashboard.`);
+        setTimeout(() => {
+            window.location.href = "/dashboard";
+        }, 250);
+    });
 });
