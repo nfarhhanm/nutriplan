@@ -62,8 +62,8 @@ function updateLiveBMI() {
     const fatRatio = Math.max(0.05, 1.0 - carbRatio - 0.25);
     const previewBox = document.getElementById('bmiPreviewBox');
 
-    if (weight > 20 && heightCm > 80) {
-        const heightM = heightCm / 100;
+    if (weight > 20 && height > 80) {
+        const heightM = height / 100;
         const bmi = (weight / (heightM * heightM)).toFixed(1);
         let category = 'Normal weight';
         let autoStatus = 'normal';
@@ -193,17 +193,22 @@ function handleSurveySubmit(event) {
 
     // Calculate BMI
     const heightM = height / 100;
-    const bmi = (weight / (heightM * heightM)).toFixed(1);
+    const bmi = Number((weight / (heightM * heightM)).toFixed(1));
     let bmiStatus = 'Normal';
     if (bmi < 18.5) bmiStatus = 'Underweight';
     else if (bmi >= 23 && bmi < 27.5) bmiStatus = 'Overweight';
     else if (bmi >= 27.5) bmiStatus = 'Obese range';
 
-    // Calculate BMR, TDEE & Macros for Dashboard
-    const bmr = gender === 'male'
-        ? (10 * weight) + (6.25 * height) - (5 * age) + 5
-        : (10 * weight) + (6.25 * height) - (5 * age) - 161;
-    const calories = Math.round(bmr * activityFactor * stressFactor);
+    const activityValueMap = {
+        sedentary: 'sedentary',
+        light: 'lightly active',
+        moderate: 'moderately active',
+        vigorous: 'very active',
+    };
+    const activityEl = document.querySelector('input[name="activity"]:checked');
+    const activityRaw = activityEl ? String(activityEl.value).toLowerCase() : 'light';
+    const activityLevel = activityValueMap[activityRaw] || 'lightly active';
+    const activityFactor = activityEl ? parseFloat(activityEl.dataset.factor) : 1.375;
 
     const occupationEl = document.querySelector('input[name="occupation"]:checked');
     const occupationRaw = occupationEl ? occupationEl.value : 'worker';
@@ -216,12 +221,13 @@ function handleSurveySubmit(event) {
     const profileData = {
         age,
         gender,
-        weight,
-        height,
+        height_cm: height,
+        weight_kg: weight,
         hba1c,
         bmi,
         bmiStatus,
         occupation,
+        activity_level: activityLevel,
         activityFactor,
         stress,
         stressFactor,
@@ -229,14 +235,7 @@ function handleSurveySubmit(event) {
         nutritionalStatus: document.getElementById('nutritionalStatus').value,
         healthConditions: selectedConditions.length ? selectedConditions : ['None'],
         otherCondition: document.getElementById('otherCondition').value.trim(),
-        targets: {
-            calories,
-            protein: Math.round((calories * 0.25) / 4),
-            carbs: Math.round((calories * carbRatio) / 4),
-            fat: Math.round((calories * fatRatio) / 9),
-            fibre: Math.round((calories / 1000) * 14),
-            sugarLimit: 25
-        }
+        hasCalculatedTargets: false,
     };
 
     localStorage.setItem(scopedKey('nutriplan_user_profile'), JSON.stringify(profileData));

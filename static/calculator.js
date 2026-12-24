@@ -70,9 +70,24 @@ function syncHeaderUser() {
     }
 }
 
+function resetTargetsUI(badgeText = "Not calculated yet") {
+    setTextIfExists("bmiBadge", badgeText);
+    setTextIfExists("bmrValue", "—");
+    setTextIfExists("calorieTargetValue", "—");
+    setTextIfExists("proteinTargetValue", "—");
+    setTextIfExists("carbsTargetValue", "—");
+    setTextIfExists("fatTargetValue", "—");
+    setTextIfExists("fibreTargetValue", "—");
+    setTextIfExists("sugarTargetValue", "—");
+}
+
 function updateTargetsUI(data) {
-    if (!data || !data.targets) return;
+    if (!data || !data.targets) {
+        resetTargetsUI();
+        return;
+    }
     const t = data.targets;
+    const bmiNum = Number(data.bmi);
     const hasBmi = Number.isFinite(bmiNum) && bmiNum > 0;
     const bmrNum = Number(data.bmr);
     const hasBmr = Number.isFinite(bmrNum) && bmrNum > 0;
@@ -208,15 +223,10 @@ async function hydrateHistoryFromServerIfEmpty() {
     try {
         const res = await fetch("/api/target-history", { credentials: "include" });
         const data = await res.json();
-        if (data.success && Array.isArray(data.history) && data.history.length > 0) {
+        if (data.success && Array.isArray(data.history)) {
             const trimmed = data.history.slice(0, 10);
             localStorage.setItem(getHistoryKey(), JSON.stringify(trimmed));
             renderMacroHistory();
-
-            const latest = trimmed[0];
-            localStorage.setItem(getProfileKey(), JSON.stringify(latest));
-            updateTargetsUI(latest);
-            populateFormFromProfile(latest);
         }
     } catch {
         // Offline / local fallback
@@ -241,10 +251,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     await syncSessionFromServer();
     syncHeaderUser();
 
+    resetTargetsUI("Not calculated yet");
+
     try {
         const saved = JSON.parse(localStorage.getItem(getProfileKey()) || "null");
-        if (saved && saved.targets) {
-            updateTargetsUI(saved);
+        if (saved) {
             populateFormFromProfile(saved);
         }
     } catch {
@@ -288,7 +299,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
                 const data = await res.json();
                 if (data.success) {
-                    const merged = { ...payload, ...data };
+                    const merged = { ...payload, ...data, hasCalculatedTargets: true };
                     updateTargetsUI(merged);
                     localStorage.setItem(getProfileKey(), JSON.stringify(merged));
                     saveMacroHistoryEntry(merged);
