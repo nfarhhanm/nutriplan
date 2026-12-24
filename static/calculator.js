@@ -73,19 +73,18 @@ function syncHeaderUser() {
 function updateTargetsUI(data) {
     if (!data || !data.targets) return;
     const t = data.targets;
-    const bmiNum = Number(data.bmi);
-    const bmi = Number.isFinite(bmiNum) && bmiNum > 0 ? bmiNum.toFixed(1) : "25.5";
-
+    const hasBmi = Number.isFinite(bmiNum) && bmiNum > 0;
     const bmrNum = Number(data.bmr);
-    const safeBmr = Number.isFinite(bmrNum) && bmrNum > 0 ? Math.round(bmrNum) : computeSafeBmr(data);
+    const hasBmr = Number.isFinite(bmrNum) && bmrNum > 0;
+    const calNum = Number(t.calories);
 
-    setTextIfExists("bmiBadge", `BMI ${bmi} (${getBmiCategory(bmi)})`);
-    setTextIfExists("bmrValue", safeBmr.toLocaleString());
-    setTextIfExists("calorieTargetValue", Math.round(Number(t.calories) || 0).toLocaleString());
-    setTextIfExists("proteinTargetValue", `${t.protein ?? 0}g`);
-    setTextIfExists("carbsTargetValue", `${t.carbs ?? 0}g`);
-    setTextIfExists("fatTargetValue", `${t.fat ?? 0}g`);
-    setTextIfExists("fibreTargetValue", `${t.fibre ?? 0}g`);
+    setTextIfExists("bmiBadge", hasBmi ? `BMI ${bmiNum.toFixed(1)} (${getBmiCategory(bmiNum)})` : "No targets yet");
+    setTextIfExists("bmrValue", hasBmr ? Math.round(bmrNum).toLocaleString() : "—");
+    setTextIfExists("calorieTargetValue", Number.isFinite(calNum) && calNum > 0 ? Math.round(calNum).toLocaleString() : "—");
+    setTextIfExists("proteinTargetValue", t.protein != null ? `${t.protein}g` : "—");
+    setTextIfExists("carbsTargetValue", t.carbs != null ? `${t.carbs}g` : "—");
+    setTextIfExists("fatTargetValue", t.fat != null ? `${t.fat}g` : "—");
+    setTextIfExists("fibreTargetValue", t.fibre != null ? `${t.fibre}g` : "—");
 
     const sugarEl = document.getElementById("sugarTargetValue");
     if (sugarEl) sugarEl.innerHTML = `&le;${t.sugarLimit || 25}g`;
@@ -163,8 +162,8 @@ function renderMacroHistory() {
             const age = item.age ?? "—";
             const genderRaw = String(item.gender || "female").toLowerCase();
             const gender = genderRaw === "male" ? "Male" : "Female";
-            const weight = item.weight_kg ?? item.weight ?? 72;
-            const height = item.height_cm ?? item.height ?? 168;
+            const weight = item.weight_kg ?? item.weight ?? "—";
+            const height = item.height_cm ?? item.height ?? "—";
             const hba1cText =
                 item.hba1c !== null && item.hba1c !== undefined && item.hba1c !== ""
                     ? `${Number(item.hba1c).toFixed(1)}%`
@@ -266,8 +265,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             const payload = {
                 age: parseFloat(document.getElementById("calcAge")?.value) || 32,
                 gender: document.getElementById("calcGender")?.value || "female",
-                height_cm: parseFloat(document.getElementById("calcHeight")?.value) || 168,
-                weight_kg: parseFloat(document.getElementById("calcWeight")?.value) || 72,
+                height_cm: parseFloat(document.getElementById("calcHeight")?.value),
+                weight_kg: parseFloat(document.getElementById("calcWeight")?.value),
                 hba1c: (() => {
                     const raw = document.getElementById("calcHba1c")?.value;
                     if (raw === undefined || raw === null || String(raw).trim() === "") return null;

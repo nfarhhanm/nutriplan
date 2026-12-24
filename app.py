@@ -23,11 +23,13 @@ CORS(app, supports_credentials=True)
 # 1. MYSQL CONFIGURATION (Local defaults + Env overrides for hosting)
 # ==========================================
 DB_CONFIG = {
-    "host": os.environ.get("DB_HOST", "localhost"),
-    "port": int(os.environ.get("DB_PORT", "3306")),
-    "user": os.environ.get("DB_USER", "root"),
-    "password": os.environ.get("DB_PASSWORD", ""),
-    "database": os.environ.get("DB_NAME", "nutriplan_db"),
+    "host": os.environ.get("DB_HOST", "localhost").strip(),
+    "port": int(str(os.environ.get("DB_PORT", "3306")).strip()),
+    "user": os.environ.get("DB_USER", "root").strip(),
+    "password": os.environ.get("DB_PASSWORD", "").strip(),
+    "database": os.environ.get("DB_NAME", "nutriplan_db").strip(),
+    "connection_timeout": 15,
+    "use_pure": True,
 }
 
 
@@ -35,7 +37,7 @@ def get_db_connection():
     try:
         return mysql.connector.connect(**DB_CONFIG)
     except Error as err:
-        print(f"[MySQL Warning] Connection failed: {err}")
+        print(f"[MySQL Warning] Connection failed: {err}", flush=True)
         return None
 
 
@@ -495,10 +497,11 @@ def api_signup():
     if provider == "email" and len(password) < 6:
         return jsonify({"success": False, "error": "Password must be at least 6 characters."}), 400
 
-    conn = get_db_connection()
-    if conn is None:
-        return jsonify({"success": False, "error": "Cannot connect to MySQL database."}), 500
-
+   try:
+        conn = mysql.connector.connect(**DB_CONFIG)
+    except Error as err:
+        print(f"[MySQL Signup Error] {err}", flush=True)
+        return jsonify({"success": False, "error": f"MySQL error: {err}"}), 500
     cursor = conn.cursor(dictionary=True)
     try:
         cursor.execute("SELECT user_id FROM users WHERE email = %s", (email,))

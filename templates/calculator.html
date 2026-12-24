@@ -51,40 +51,39 @@
                         <div>
                             <h2 class="targets-title">Your Personalised Targets</h2>
                         </div>
-                        <span class="bmi-pill" id="bmiBadge">BMI 25.5 (Overweight)</span>
+                        <span class="bmi-pill" id="bmiBadge">Loading…</span>
                     </div>
 
                     <div class="energy-grid">
                         <div class="energy-box">
                             <span class="box-label">Basal Metabolic Rate</span>
-                            <div class="energy-value"><span id="bmrValue">1,449</span> kcal</div>
+                            <div class="energy-value"><span id="bmrValue">—</span> kcal</div>
                         </div>
                         <div class="energy-box energy-box--highlight">
                             <span class="box-label">Daily Calorie Target</span>
-                            <div class="energy-value"><span id="calorieTargetValue">2,092</span> kcal</div>
-                        </div>
+                            <div class="energy-value"><span id="calorieTargetValue">—</span> kcal</div>                        </div>
                     </div>
 
                     <div class="macro-grid">
                         <div class="macro-pill">
                             <span class="macro-label">Protein</span>
-                            <strong class="macro-value" id="proteinTargetValue">131g</strong>
+                            <strong class="macro-value" id="proteinTargetValue">—</strong>
                         </div>
                         <div class="macro-pill">
                             <span class="macro-label">Carbs</span>
-                            <strong class="macro-value" id="carbsTargetValue">235g</strong>
+                            <strong class="macro-value" id="carbsTargetValue">—</strong>
                         </div>
                         <div class="macro-pill">
                             <span class="macro-label">Fat</span>
-                            <strong class="macro-value" id="fatTargetValue">70g</strong>
+                            <strong class="macro-value" id="fatTargetValue">—</strong>
                         </div>
                         <div class="macro-pill">
                             <span class="macro-label">Fibre</span>
-                            <strong class="macro-value" id="fibreTargetValue">29g</strong>
+                            <strong class="macro-value" id="fibreTargetValue">—</strong>
                         </div>
                         <div class="macro-pill macro-pill--sugar">
                             <span class="macro-label">Sugar</span>
-                            <strong class="macro-value" id="sugarTargetValue">&le;25g</strong>
+                            <strong class="macro-value" id="sugarTargetValue">—</strong>
                         </div>
                     </div>
                     
@@ -106,7 +105,7 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="calcAge">Age</label>
-                            <input type="number" id="calcAge" value="32" min="13" max="110" required>
+                            <input type="number" id="calcAge" placeholder="e.g. 32" min="13" max="110" required>
                         </div>
                         <div class="form-group">
                             <label for="calcGender">Gender</label>
@@ -120,11 +119,11 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="calcHeight">Height (cm)</label>
-                            <input type="number" id="calcHeight" value="168" step="0.5" min="100" max="240" required>
+                            <input type="number" id="calcHeight" placeholder="e.g. 168" step="0.5" min="100" max="240" required>
                         </div>
                         <div class="form-group">
                             <label for="calcWeight">Weight (kg)</label>
-                            <input type="number" id="calcWeight" value="72" step="0.1" min="25" max="300" required>
+                            <input type="number" id="calcWeight" placeholder="e.g. 72" step="0.1" min="25" max="300" required>
                         </div>
                     </div>
 

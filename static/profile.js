@@ -103,12 +103,17 @@ function updateSidebarAndHeader(user, profile) {
     setText("sidebarEmail", email);
     setText("sidebarAvatar", initials);
 
-    const calories = profile?.targets?.calories ? Math.round(Number(profile.targets.calories)) : 2092;
-    const bmiNum = Number(profile?.bmi || 25.5);
+    const calRaw = Number(profile?.targets?.calories);
+    const bmiNum = Number(profile?.bmi);
+    setText("snapCalories", Number.isFinite(calRaw) && calRaw > 0 ? Math.round(calRaw).toLocaleString() : "—");
+    setText(
+        "snapBmi",
+        Number.isFinite(bmiNum) && bmiNum > 0
+            ? `BMI: ${bmiNum.toFixed(1)} kg/m² (${getBmiCategory(bmiNum)})`
+            : "BMI: —"
+    );
     const sugar = profile?.targets?.sugarLimit || 25;
 
-    setText("snapCalories", calories.toLocaleString());
-    setText("snapBmi", `BMI: ${bmiNum.toFixed(1)} kg/m² (${getBmiCategory(bmiNum)})`);
     setText("snapOccupation", profile?.occupation || "Worker");
     setText("snapExercise", mapActivityLabel(profile?.activity_level));
     setText("snapStress", mapStressLabel(profile?.stress_factor || 1.05));
@@ -121,10 +126,10 @@ function populateForm() {
 
     document.getElementById("profName").value = (user && user.name) || profile.name || "";
     document.getElementById("profEmail").value = (user && user.email) || profile.email || "";
-    document.getElementById("profAge").value = profile.age || 32;
+    document.getElementById("profAge").value = profile.age ?? "";
     document.getElementById("profGender").value = (profile.gender || "female").toLowerCase();
-    document.getElementById("profWeight").value = profile.weight_kg || 72;
-    document.getElementById("profHeight").value = profile.height_cm || 168;
+    document.getElementById("profWeight").value = profile.weight_kg ?? "";
+    document.getElementById("profHeight").value = profile.height_cm ?? "";
     const hba1cEl = document.getElementById("profHba1c");
     if (hba1cEl) {
         hba1cEl.value = profile.hba1c !== undefined && profile.hba1c !== null ? profile.hba1c : "";
