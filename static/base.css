@@ -445,28 +445,49 @@ body.app-body {
     font-size: 0.82rem;
 }
 
-@media (min-width: 1024px) {
-    .grid-12 {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
+@media (max-width: 768px) {
+
+    .header-inner,
+    .nav-container {
+        flex-wrap: wrap;
+        row-gap: 0.6rem;
     }
 
-    .col-4 {
-        grid-column: span 4;
+    .desktop-nav,
+    .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
     }
 
-    .col-5 {
-        grid-column: span 5;
+    .desktop-nav::-webkit-scrollbar,
+    .nav-links::-webkit-scrollbar {
+        display: none;
     }
 
-    .col-6 {
-        grid-column: span 6;
+    .nav-tab,
+    .nav-links a {
+        padding: 0.45rem 0.78rem;
+        font-size: 0.78rem;
     }
 
-    .col-7 {
-        grid-column: span 7;
+    #navUserName {
+        display: none;
     }
 
-    .col-8 {
-        grid-column: span 8;
+    .user-pill {
+        width: 2.35rem;
+        height: 2.35rem;
+        padding: 0;
+        justify-content: center;
+        gap: 0;
+    }
+
+    .user-initials,
+    .user-avatar-sm {
+        width: 1.95rem;
+        height: 1.95rem;
     }
 }
