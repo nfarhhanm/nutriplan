@@ -253,10 +253,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     resetTargetsUI("Not calculated yet");
 
+    let savedProfile = null;
     try {
-        const saved = JSON.parse(localStorage.getItem(getProfileKey()) || "null");
-        if (saved) {
-            populateFormFromProfile(saved);
+        savedProfile = JSON.parse(localStorage.getItem(getProfileKey()) || "null");
+        if (savedProfile) {
+            populateFormFromProfile(savedProfile);
         }
     } catch {
         // Ignore malformed localStorage
@@ -264,6 +265,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     renderMacroHistory();
     await hydrateHistoryFromServerIfEmpty();
+
+    const history = getMacroHistory();
+    const latestHistory = history.length > 0 ? history[0] : null;
+    const hasCalculated = Boolean(savedProfile?.hasCalculatedTargets) || (savedProfile?.targets && savedProfile?.bmi);
+
+    if (hasCalculated) {
+        updateTargetsUI(savedProfile);
+    } else if (latestHistory && latestHistory.targets) {
+        updateTargetsUI(latestHistory);
+        populateFormFromProfile(latestHistory);
+        localStorage.setItem(getProfileKey(), JSON.stringify({ ...latestHistory, hasCalculatedTargets: true }));
+    }
 
     const form = document.getElementById("calculatorForm");
     if (form) {
