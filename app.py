@@ -497,7 +497,7 @@ def api_signup():
     if provider == "email" and len(password) < 6:
         return jsonify({"success": False, "error": "Password must be at least 6 characters."}), 400
 
-   try:
+    try:
         conn = mysql.connector.connect(**DB_CONFIG)
     except Error as err:
         print(f"[MySQL Signup Error] {err}", flush=True)
