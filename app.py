@@ -1,6 +1,6 @@
 import json
 import os
-import secret
+import secrets
 import urllib.request
 import joblib
 import mysql.connector
@@ -145,12 +145,52 @@ def classify_glycemic_load(gl: float) -> dict:
     slider_pct = max(0.0, min(100.0, (val / 45.0) * 100.0))
     return {"level": level, "color": color, "slider_pct": round(slider_pct, 1)}
 
+
+def calculate_ibw_and_adjbw(weight_kg: float, height_cm: float, gender: str) -> dict:
+    inches = height_cm / 2.54
+    g = str(gender).strip().lower()
+    ibw = (50.0 + 2.3 * (inches - 60.0)) if g == "male" else (45.5 + 2.3 * (inches - 60.0))
+    adj_bw = ibw + 0.25 * (weight_kg - ibw)
+    return {"ibw_kg": round(ibw, 1), "adj_bw_kg": round(adj_bw, 1)}
+
+
+def calculate_fiber_target_g(target_calories: float, gender: str) -> int:
+    min_floor = 30.0 if str(gender).strip().lower() == "male" else 25.0
+    return round(min(35.0, max(min_floor, 0.014 * float(target_calories))))
+
+
+def calculate_carb_exchanges_and_bolus(carbs_g: float, icr: float | None = None) -> dict:
+    exchanges = float(carbs_g) / 15.0
+    bolus_units = (float(carbs_g) / float(icr)) if (icr and float(icr) > 0) else None
+    return {
+        "carb_exchanges": round(exchanges, 1),
+        "estimated_bolus_units": round(bolus_units, 1) if bolus_units is not None else None,
+    }
+
+
 ACTIVITY_MULTIPLIERS = {
     "sedentary": 1.20,
     "lightly active": 1.375,
     "moderately active": 1.55,
     "very active": 1.725,
 }
+
+def parse_hba1c(val) -> float | None:
+    if val is None or str(val).strip() == "":
+        return None
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return None
+    if num != num:  # NaN guard
+        return None
+    return max(3.0, min(20.0, round(num, 2)))
+
+
+def get_carb_ratio(hba1c: float | None, goal: str = "maintain") -> float:
+    if hba1c is not None and hba1c >= 7.0:
+        return 0.45
+    return 0.50
 
 def run_ml_calorie_prediction(data: dict) -> dict:
     age = float(data.get("age", 32))
@@ -191,9 +231,10 @@ def run_ml_calorie_prediction(data: dict) -> dict:
     elif goal == "gain":
         pred_calories *= 1.10
 
-    carb_ratio = 0.40 if goal == "diabetes" else 0.45
+    hba1c = parse_hba1c(data.get("hba1c"))
+    carb_ratio = get_carb_ratio(hba1c, goal)
     protein_ratio = 0.30 if goal == "diabetes" else 0.25
-    fat_ratio = 0.30
+    fat_ratio = max(0.05, 1.0 - carb_ratio - protein_ratio)
 
     return {
         "bmi": round(bmi, 1),
@@ -202,12 +243,14 @@ def run_ml_calorie_prediction(data: dict) -> dict:
         "stress": stress_label,
         "stress_factor": stress_factor,
         "goal": goal,
+        "hba1c": hba1c,
+        "carb_ratio": carb_ratio,
         "targets": {
             "calories": round(pred_calories),
             "protein": round((pred_calories * protein_ratio) / 4.0),
             "carbs": round((pred_calories * carb_ratio) / 4.0),
             "fat": round((pred_calories * fat_ratio) / 9.0),
-            "fibre": round((pred_calories / 1000.0) * 14.0),
+            "fibre": calculate_fiber_target_g(pred_calories, gender),
             "sugarLimit": 25,
         },
     }
@@ -322,11 +365,15 @@ def nutriplan_merged_pipeline(
 
     target_summary = run_ml_calorie_prediction(user_input) if user_input else None
 
+    exch_bolus = calculate_carb_exchanges_and_bolus(carbs, meal_input.get("ICR"))
+
     return {
         "user_metrics": target_summary,
         "meal_metrics": {
             "food_name": food_name,
             "net_carbs_g": round(net_carbs, 1),
+            "carb_exchanges": exch_bolus["carb_exchanges"],
+            "estimated_bolus_units": exch_bolus["estimated_bolus_units"],
             "glycemic_load": round(glycemic_load, 1),
             "gl_level": gl_band["level"],
             "gl_color": gl_band["color"],
@@ -642,29 +689,33 @@ def api_predict_targets():
         cursor = conn.cursor()
         try:
             cursor.execute(
+                cursor.execute(
                 """
                 INSERT INTO user_targets
-                (user_id, age, gender, height_cm, weight_kg, activity_level, goal, diabetes_aware,
+                (user_id, age, gender, height_cm, weight_kg, hba1c, activity_level, stress, goal, diabetes_aware,
                  bmi, bmr_kcal, target_calories_kcal, carbs_g, protein_g, fat_g, fiber_g, sugar_limit_g)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-                (
-                    session.get("user_id"),
-                    int(float(data.get("age", 32))),
-                    str(data.get("gender", "female")),
-                    float(data.get("height_cm", 168)),
-                    float(data.get("weight_kg", 72)),
-                    ml_res["activity_level"],
-                    ml_res["goal"],
-                    1,
-                    ml_res["bmi"],
-                    ml_res["bmr"],
-                    t["calories"],
-                    t["carbs"],
-                    t["protein"],
-                    t["fat"],
-                    t["fibre"],
-                    t["sugarLimit"],
+                    (
+                        session.get("user_id"),
+                        int(float(data.get("age", 32))),
+                        str(data.get("gender", "female")),
+                        float(data.get("height_cm", 168)),
+                        float(data.get("weight_kg", 72)),
+                        ml_res["hba1c"],
+                        ml_res["activity_level"],
+                        ml_res["stress"],
+                        ml_res["goal"],
+                        1,
+                        ml_res["bmi"],
+                        ml_res["bmr"],
+                        t["calories"],
+                        t["carbs"],
+                        t["protein"],
+                        t["fat"],
+                        t["fibre"],
+                        t["sugarLimit"],
+                    ),
                 ),
             )
             conn.commit()
@@ -710,6 +761,7 @@ def api_target_history():
                     "gender": r.get("gender"),
                     "height_cm": r.get("height_cm"),
                     "weight_kg": r.get("weight_kg"),
+                    "hba1c": r.get("hba1c"),
                     "activity_level": r.get("activity_level"),
                     "stress": r.get("stress") or "Moderate",
                     "goal": r.get("goal"),

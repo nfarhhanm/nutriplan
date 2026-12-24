@@ -4,7 +4,10 @@ const SESSION_KEY = "nutriplan_session_user";
 
 function getUserScope() {
     try {
-        const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        const rawSession =
+            localStorage.getItem("nutriplan_active_user") ||
+            localStorage.getItem(SESSION_KEY);
+        const session = JSON.parse(rawSession || "null");
         const raw = session?.user_id ?? session?.email ?? session?.name ?? "guest";
         return String(raw).trim().toLowerCase() || "guest";
     } catch {
@@ -101,7 +104,11 @@ function populateFormFromProfile(profile) {
     if (ageEl && profile.age) ageEl.value = profile.age;
     if (genderEl && profile.gender) genderEl.value = String(profile.gender).toLowerCase();
     if (heightEl && (profile.height_cm ?? profile.height)) heightEl.value = profile.height_cm ?? profile.height;
+    const hba1cEl = document.getElementById("calcHba1c");
     if (weightEl && (profile.weight_kg ?? profile.weight)) weightEl.value = profile.weight_kg ?? profile.weight;
+    if (hba1cEl && profile.hba1c !== undefined && profile.hba1c !== null && profile.hba1c !== "") {
+        hba1cEl.value = profile.hba1c;
+    }
     if (activityEl && profile.activity_level) activityEl.value = String(profile.activity_level).toLowerCase();
     if (stressEl && profile.stress) stressEl.value = String(profile.stress).toLowerCase();
     if (goalEl && profile.goal) goalEl.value = String(profile.goal).toLowerCase();
@@ -158,6 +165,10 @@ function renderMacroHistory() {
             const gender = genderRaw === "male" ? "Male" : "Female";
             const weight = item.weight_kg ?? item.weight ?? 72;
             const height = item.height_cm ?? item.height ?? 168;
+            const hba1cText =
+                item.hba1c !== null && item.hba1c !== undefined && item.hba1c !== ""
+                    ? `${Number(item.hba1c).toFixed(1)}%`
+                    : "—";
             const activity = item.activity_level || "lightly active";
             const stress = item.stress || "Moderate";
             const goal = goalLabels[item.goal] || item.goal || "Maintain";
@@ -170,7 +181,7 @@ function renderMacroHistory() {
                                 <span class="history-bmi-chip">BMI ${Number(item.bmi || 0).toFixed(1)}</span>
                             </div>
                             <div class="history-meta">
-                                ${item.savedAt || "Saved"} &bull; ${age}y, ${gender}, ${weight}kg, ${height}cm
+                                ${item.savedAt || "Saved"} &bull; ${age}y, ${gender}, ${weight}kg, ${height}cm, HbA1c: ${hba1cText}
                                 &bull; ${activity} &bull; Stress: ${stress} &bull; Goal: ${goal}
                             </div>
                         </div>
@@ -198,23 +209,37 @@ async function hydrateHistoryFromServerIfEmpty() {
     try {
         const res = await fetch("/api/target-history", { credentials: "include" });
         const data = await res.json();
-        if (data.success && Array.isArray(data.history)) {
+        if (data.success && Array.isArray(data.history) && data.history.length > 0) {
             const trimmed = data.history.slice(0, 10);
             localStorage.setItem(getHistoryKey(), JSON.stringify(trimmed));
             renderMacroHistory();
-            if (trimmed.length > 0) {
-                const latest = trimmed[0];
-                localStorage.setItem(getProfileKey(), JSON.stringify(latest));
-                updateTargetsUI(latest);
-                populateFormFromProfile(latest);
-            }
+
+            const latest = trimmed[0];
+            localStorage.setItem(getProfileKey(), JSON.stringify(latest));
+            updateTargetsUI(latest);
+            populateFormFromProfile(latest);
         }
     } catch {
         // Offline / local fallback
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+async function syncSessionFromServer() {
+    try {
+        const res = await fetch("/api/me", { credentials: "include" });
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+            localStorage.setItem("nutriplan_active_user", JSON.stringify(data.user));
+            localStorage.setItem(SESSION_KEY, JSON.stringify(data.user));
+            syncHeaderUser();
+        }
+    } catch {
+        // Offline / local fallback
+    }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    await syncSessionFromServer();
     syncHeaderUser();
 
     try {
@@ -228,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     renderMacroHistory();
-    hydrateHistoryFromServerIfEmpty();
+    await hydrateHistoryFromServerIfEmpty();
 
     const form = document.getElementById("calculatorForm");
     if (form) {
@@ -243,6 +268,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 gender: document.getElementById("calcGender")?.value || "female",
                 height_cm: parseFloat(document.getElementById("calcHeight")?.value) || 168,
                 weight_kg: parseFloat(document.getElementById("calcWeight")?.value) || 72,
+                hba1c: (() => {
+                    const raw = document.getElementById("calcHba1c")?.value;
+                    if (raw === undefined || raw === null || String(raw).trim() === "") return null;
+                    const num = parseFloat(raw);
+                    return Number.isFinite(num) ? num : null;
+                })(),
                 activity_level: document.getElementById("calcActivity")?.value || "lightly active",
                 stress,
                 stress_factor: STRESS_FACTOR_MAP[stress] ?? 1.05,
@@ -260,8 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (data.success) {
                     const merged = { ...payload, ...data };
                     updateTargetsUI(merged);
-                    const updated = getMacroHistory().filter((item) => Number(item.id) !== id);
-                    localStorage.setItem(getHistoryKey(), JSON.stringify(updated));
+                    localStorage.setItem(getProfileKey(), JSON.stringify(merged));
                     saveMacroHistoryEntry(merged);
                     if (status) {
                         status.textContent = data.db_saved

@@ -5,8 +5,7 @@ const ACTIVITY_MULT = {
     sedentary: 1.2,
     "lightly active": 1.375,
     "moderately active": 1.55,
-    "very active": 1.725,
-    "extra active": 1.9
+    "very active": 1.725
 };
 
 function syncHeaderUser() {
@@ -67,6 +66,8 @@ function loadLiveTrace() {
         const bmr = Math.round(Number(prof.bmr ?? (10 * w + 6.25 * h - 5 * age + (gender === "male" ? 5 : -161))));
         const t = prof.targets || {};
         const calories = Math.round(Number(t.calories ?? bmr * actMult * stressMult));
+        const hba1cVal = prof.hba1c !== undefined && prof.hba1c !== null && prof.hba1c !== "" ? Number(prof.hba1c) : null;
+        const pCarb = hba1cVal !== null && hba1cVal >= 7.0 ? 0.45 : 0.50;
 
         document.getElementById("traceBmiEq").textContent = `${w}kg ÷ (${hm.toFixed(2)}m)²`;
         document.getElementById("traceBmiVal").textContent = `= ${bmi} kg/m² (${getBmiCategory(Number(bmi))})`;
@@ -78,7 +79,7 @@ function loadLiveTrace() {
         document.getElementById("traceTdeeEq").textContent = `${bmr} × ${actMult} × ${stressMult} (${stressLabel})`;
         document.getElementById("traceTdeeVal").textContent = `= ${calories.toLocaleString()} kcal/day`;
 
-        document.getElementById("traceMacroEq").textContent = `P: ${t.protein ?? 0}g • C: ${t.carbs ?? 0}g • F: ${t.fat ?? 0}g`;
+        document.getElementById("traceMacroEq").textContent = `P: ${t.protein ?? 0}g • C: ${t.carbs ?? 0}g (P_carb=${pCarb}) • F: ${t.fat ?? 0}g`;
         document.getElementById("traceMacroVal").textContent = `Fibre: ${t.fibre ?? 0}g • Sugar ≤${t.sugarLimit ?? 25}g`;
     } catch { }
 }

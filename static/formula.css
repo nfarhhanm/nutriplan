@@ -7,31 +7,18 @@
     max-width: 48rem;
 }
 
-.page-header .page-title,
-h1.page-title {
-    font-family: "Playfair Display", Georgia, serif !important;
-    font-size: 32px !important;
-    font-weight: 500 !important;
-    line-height: 1.15 !important;
-    letter-spacing: -0.01em !important;
-    color: var(--darkslate) !important;
-    margin: 0;
+.page-title {
+    font-family: var(--font-serif);
+    font-size: 2.25rem;
+    font-weight: 400;
+    color: var(--darkslate);
+    line-height: 1.15;
 }
 
-@media (min-width: 640px) {
-
-    .page-header .page-title,
-    h1.page-title {
-        font-size: 40px !important;
-    }
-}
-
-@media (min-width: 1024px) {
-
-    .page-header .page-title,
-    h1.page-title {
-        font-size: 48px !important;
-    }
+.page-subtitle {
+    color: var(--slate-600);
+    font-size: 0.9rem;
+    margin-top: 0.35rem;
 }
 
 .italic-sage {

@@ -46,7 +46,7 @@ function scopedKey(baseKey) {
 
 function getSavedProfile() {
     try {
-        return JSON.parse(localStorage.getItem("nutriplan_user_profile") || "null");
+        return JSON.parse(localStorage.getItem(scopedKey("nutriplan_user_profile")) || "null");
     } catch {
         return null;
     }
@@ -68,6 +68,7 @@ async function hydrateUserFromServer() {
         const data = await res.json();
         if (data.authenticated && data.user) {
             localStorage.setItem("nutriplan_active_user", JSON.stringify(data.user));
+            localStorage.setItem("nutriplan_session_user", JSON.stringify(data.user));
             populateForm();
         }
     } catch {
@@ -124,7 +125,10 @@ function populateForm() {
     document.getElementById("profGender").value = (profile.gender || "female").toLowerCase();
     document.getElementById("profWeight").value = profile.weight_kg || 72;
     document.getElementById("profHeight").value = profile.height_cm || 168;
-    document.getElementById("profOccupation").value = profile.occupation || "Worker";
+    const hba1cEl = document.getElementById("profHba1c");
+    if (hba1cEl) {
+        hba1cEl.value = profile.hba1c !== undefined && profile.hba1c !== null ? profile.hba1c : "";
+    } document.getElementById("profOccupation").value = profile.occupation || "Worker";
     document.getElementById("profActivity").value = (profile.activity_level || "lightly active").toLowerCase();
     document.getElementById("profStress").value = String(profile.stress_factor || "1.05");
     document.getElementById("profGoal").value = (profile.goal || "maintain").toLowerCase();
@@ -162,7 +166,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const gender = document.getElementById("profGender").value;
         const weight_kg = parseFloat(document.getElementById("profWeight").value) || 72;
         const height_cm = parseFloat(document.getElementById("profHeight").value) || 168;
-        const occupation = document.getElementById("profOccupation").value;
+        const rawHba1c = document.getElementById("profHba1c")?.value;
+        const hba1c =
+            rawHba1c !== undefined && rawHba1c !== null && String(rawHba1c).trim() !== ""
+                ? Math.min(20, Math.max(3, parseFloat(rawHba1c)))
+                : null; const occupation = document.getElementById("profOccupation").value;
         const activity_level = document.getElementById("profActivity").value;
         const stress_factor = parseFloat(document.getElementById("profStress").value) || 1.0;
         const goal = document.getElementById("profGoal").value;
@@ -172,6 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const existingUser = getActiveUser() || {};
         const updatedUser = { ...existingUser, name, email };
         localStorage.setItem("nutriplan_active_user", JSON.stringify(updatedUser));
+        localStorage.setItem("nutriplan_session_user", JSON.stringify(updatedUser));
 
         const payload = {
             user_id: updatedUser.user_id || null,
@@ -181,6 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
             gender,
             weight_kg,
             height_cm,
+            hba1c,
             occupation,
             activity_level,
             stress_factor,

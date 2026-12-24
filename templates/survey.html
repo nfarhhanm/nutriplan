@@ -116,6 +116,29 @@
                         </div>
                     </div>
 
+                    <div class="form-row-2">
+                        <div class="field-group">
+                            <label for="hba1c" class="field-label">
+                                Latest 3-Month HbA1c (%) <span class="field-hint">(Optional)</span>
+                            </label>
+                            <input
+                                type="number"
+                                id="hba1c"
+                                step="0.1"
+                                min="3.0"
+                                max="20.0"
+                                placeholder="e.g. 6.5"
+                                class="text-input"
+                            >
+                        </div>
+                        <div class="field-group">
+                            <span class="field-label">Why we ask</span>
+                            <div class="notes-label" style="padding-top: 0.45rem;">
+                                HbA1c &ge; 7.0% sets P<sub>carb</sub> = 0.45; otherwise 0.50.
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Auto BMI Preview Box -->
                     <div id="bmiPreviewBox" class="bmi-box hidden">
                         <div>

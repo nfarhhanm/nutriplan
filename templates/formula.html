@@ -140,12 +140,56 @@
                 </div>
                 <h2 class="formula-card-title">Macronutrient &amp; Sugar Conversions</h2>
                 <div class="formula-code">
+                    <span class="formula-subtag">CARB SHARE (P_carb)</span>
+                    P<sub>carb</sub> = 0.45 if HbA1c &ge; 7.0%, else 0.50<br>
+                    Carbs<sub>target</sub> (g/day) = (E<sub>target</sub> &times; P<sub>carb</sub>) &divide; 4 kcal/g
+                </div>
+                <div class="formula-code">
+                    <span class="formula-subtag">PROTEIN &amp; FAT</span>
                     Protein (g) = (Target_kcal &times; 0.25) &divide; 4 kcal/g<br>
-                    Carbs (g) = (Target_kcal &times; 0.45) &divide; 4 kcal/g<br>
-                    Fat (g) = (Target_kcal &times; 0.30) &divide; 9 kcal/g<br>
+                    Fat (g) = (Target_kcal &times; 0.30) &divide; 9 kcal/g
+                </div>
+                <div class="formula-code">
+                    <span class="formula-subtag">FIBRE &amp; FREE SUGAR</span>
                     Fibre (g) = (Target_kcal &divide; 1,000) &times; 14g<br>
                     <span class="sugar-line">Free Sugar &le; 25g/day (WHO Conditional Guideline)</span>
                 </div>
+            </article>
+
+            <article class="card formula-card">
+                <div class="formula-card-top">
+                    <span class="badge badge-sage">Equation 05</span>
+                    <span class="muted-inline">Glycemic &amp; Meal Logging</span>
+                </div>
+                <h2 class="formula-card-title">Meal Logging &amp; Glycemic Calculations</h2>
+                <div class="formula-code">
+                    <span class="formula-subtag">PORTION SCALING</span>
+                    X<sub>meal</sub> = X<sub>100</sub> &times; (m &divide; 100)
+                </div>
+                <div class="formula-code">
+                    <span class="formula-subtag">NET CARBS &amp; EXCHANGES</span>
+                    Net Carbs<sub>meal</sub> = max(0, C<sub>meal</sub> &minus; F<sub>meal</sub>)<br>
+                    Carb Exchanges<sub>meal</sub> = C<sub>meal</sub> &divide; 15 g
+                </div>
+                <div class="formula-code">
+                    <span class="formula-subtag">GLYCEMIC LOAD &amp; BOLUS</span>
+                    GL<sub>meal</sub> = (GI &times; Net Carbs<sub>meal</sub>) &divide; 100<br>
+                    Estimated Bolus (units) = C<sub>meal</sub> &divide; ICR
+                </div>
+                <p class="formula-card-copy">Scales 100 g reference values to serving mass <em>m</em>, deducts fibre for net carbs, and estimates glycaemic impact and insulin-to-carb ratio (ICR) bolus where applicable.</p>
+            </article>
+
+            <article class="card formula-card">
+                <div class="formula-card-top">
+                    <span class="badge badge-sage">Equation 06</span>
+                    <span class="muted-inline">Gap Analysis</span>
+                </div>
+                <h2 class="formula-card-title">Nutrient Gap Analysis &amp; Adjustments</h2>
+                <div class="formula-code">
+                    &Delta;<sub>k</sub> = T<sub>k</sub> &minus; I<sub>k</sub><br>
+                    Meal Target<sub>k</sub> = T<sub>k</sub> &times; s<sub>meal</sub>
+                </div>
+                <p class="formula-card-copy">Compares daily target <em>T<sub>k</sub></em> against logged intake <em>I<sub>k</sub></em> for each nutrient <em>k</em>, and splits daily targets by meal share <em>s<sub>meal</sub></em> to guide adjustments.</p>
             </article>
         </div>
     </main>

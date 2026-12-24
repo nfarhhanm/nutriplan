@@ -100,9 +100,14 @@ async function handleSignup(event) {
     const email = document.getElementById("signupEmail")?.value.trim().toLowerCase() || "";
     const password = document.getElementById("signupPassword")?.value || "";
     const confirmPassword = document.getElementById("signupConfirmPassword")?.value || "";
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!name || !email || !password || !confirmPassword) {
         showFeedback("Please fill in all required fields.", true);
+        return;
+    }
+    if (!emailPattern.test(email)) {
+        showFeedback("Please enter a valid email address (e.g. name@example.com).", true);
         return;
     }
     if (password.length < 6) {
@@ -129,7 +134,7 @@ async function handleSignup(event) {
 
         clearUserSession();
         saveUserSession(data.user);
-        window.location.href = "/dashboard";
+        window.location.href = "/survey";
     } catch (err) {
         showFeedback("Cannot reach Flask server. Please make sure app.py is running.", true);
     }

@@ -52,7 +52,14 @@ function hideError() {
 
 function updateLiveBMI() {
     const weight = parseFloat(document.getElementById('weight').value);
-    const heightCm = parseFloat(document.getElementById('height').value);
+    const height = parseFloat(document.getElementById('height').value);
+    const rawHba1c = document.getElementById('hba1c')?.value;
+    const hba1c =
+        rawHba1c !== undefined && rawHba1c !== null && String(rawHba1c).trim() !== ''
+            ? Math.min(20, Math.max(3, parseFloat(rawHba1c)))
+            : null;
+    const carbRatio = hba1c !== null && hba1c >= 7.0 ? 0.45 : 0.50;
+    const fatRatio = Math.max(0.05, 1.0 - carbRatio - 0.25);
     const previewBox = document.getElementById('bmiPreviewBox');
 
     if (weight > 20 && heightCm > 80) {
@@ -88,6 +95,13 @@ function validateStep(step) {
         const age = parseInt(document.getElementById('age').value, 10);
         const weight = parseFloat(document.getElementById('weight').value);
         const height = parseFloat(document.getElementById('height').value);
+        const rawHba1c = document.getElementById('hba1c')?.value;
+        const hba1c =
+            rawHba1c !== undefined && rawHba1c !== null && String(rawHba1c).trim() !== ''
+                ? Math.min(20, Math.max(3, parseFloat(rawHba1c)))
+                : null;
+        const carbRatio = hba1c !== null && hba1c >= 7.0 ? 0.45 : 0.50;
+        const fatRatio = Math.max(0.05, 1.0 - carbRatio - 0.25);
 
         if (!age || age < 12 || age > 110) {
             showError('Please enter a valid age between 12 and 110.');
@@ -160,6 +174,13 @@ function handleSurveySubmit(event) {
     const gender = genderEl ? genderEl.value : 'female';
     const weight = parseFloat(document.getElementById('weight').value);
     const height = parseFloat(document.getElementById('height').value);
+    const rawHba1c = document.getElementById('hba1c')?.value;
+    const hba1c =
+        rawHba1c !== undefined && rawHba1c !== null && String(rawHba1c).trim() !== ''
+            ? Math.min(20, Math.max(3, parseFloat(rawHba1c)))
+            : null;
+    const carbRatio = hba1c !== null && hba1c >= 7.0 ? 0.45 : 0.50;
+    const fatRatio = Math.max(0.05, 1.0 - carbRatio - 0.25);
 
     const activityEl = document.querySelector('input[name="activity"]:checked');
     const activityFactor = activityEl ? parseFloat(activityEl.dataset.factor) : 1.375;
@@ -197,6 +218,7 @@ function handleSurveySubmit(event) {
         gender,
         weight,
         height,
+        hba1c,
         bmi,
         bmiStatus,
         occupation,
@@ -210,8 +232,8 @@ function handleSurveySubmit(event) {
         targets: {
             calories,
             protein: Math.round((calories * 0.25) / 4),
-            carbs: Math.round((calories * 0.45) / 4),
-            fat: Math.round((calories * 0.30) / 9),
+            carbs: Math.round((calories * carbRatio) / 4),
+            fat: Math.round((calories * fatRatio) / 9),
             fibre: Math.round((calories / 1000) * 14),
             sugarLimit: 25
         }
