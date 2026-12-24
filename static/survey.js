@@ -182,16 +182,12 @@ function handleSurveySubmit(event) {
     const carbRatio = hba1c !== null && hba1c >= 7.0 ? 0.45 : 0.50;
     const fatRatio = Math.max(0.05, 1.0 - carbRatio - 0.25);
 
-    const activityEl = document.querySelector('input[name="activity"]:checked');
-    const activityFactor = activityEl ? parseFloat(activityEl.dataset.factor) : 1.375;
-
     const rawStress = document.getElementById('stressFactor').value;
     const stressLabelMap = { low: 'Low', mild: 'Moderate', moderate: 'High', high: 'Very High' };
     const stressMultMap = { Low: 1.0, Moderate: 1.05, High: 1.10, 'Very High': 1.15 };
     const stress = stressLabelMap[rawStress] || 'Moderate';
     const stressFactor = stressMultMap[stress];
 
-    // Calculate BMI
     const heightM = height / 100;
     const bmi = Number((weight / (heightM * heightM)).toFixed(1));
     let bmiStatus = 'Normal';
