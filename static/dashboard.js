@@ -1,4 +1,10 @@
 const WATER_STORAGE_KEY = "nutriplan_water_glasses";
+const QUICK_MEAL_PRESETS = {
+    "nasi lemak (egg, ikan bilis, peanut set)": { meal_type: "Breakfast", Calories: 202.0, Protein: 6.85, Carbs: 24.16, Fat: 8.2, Fiber: 2.11, Sugar: 2.51, Glycemic_Index: 55 },
+    "teh tarik kurang manis": { meal_type: "Snacks", Calories: 110.0, Protein: 3.0, Carbs: 16.0, Fat: 3.5, Fiber: 0.0, Sugar: 12.0, Glycemic_Index: 70 },
+    "rolled oats with chia seeds & berries": { meal_type: "Breakfast", Calories: 320.0, Protein: 12.0, Carbs: 46.0, Fat: 9.0, Fiber: 8.0, Sugar: 5.0, Glycemic_Index: 45 },
+    "nasi goreng": { meal_type: "Lunch", Calories: 153.0, Protein: 4.91, Carbs: 17.06, Fat: 6.9, Fiber: 1.39, Sugar: 0.0, Glycemic_Index: 55 },
+};
 
 function getUserScope() {
     const user = getActiveUser();
@@ -8,6 +14,57 @@ function getUserScope() {
 
 function scopedKey(baseKey) {
     return `${baseKey}::${getUserScope()}`;
+}
+
+function bindQuickLogMeals() {
+    const container = document.getElementById("quickLogMeals") || document.querySelector(".quick-log-grid, .quick-log-card");
+    if (!container) return;
+
+    container.addEventListener("click", async (e) => {
+        const card = e.target.closest("[data-quick-meal], .quick-meal-btn, .quick-log-item, button");
+        if (!card || !container.contains(card)) return;
+
+        const heading = card.querySelector("strong, h4, .meal-title")?.textContent || card.dataset.quickMeal || card.textContent;
+        const cleanTitle = String(heading || "").split("\n")[0].trim();
+        const key = cleanTitle.toLowerCase();
+        const preset = QUICK_MEAL_PRESETS[key] || { meal_type: "Snacks", Calories: 200, Protein: 8, Carbs: 25, Fat: 6, Fiber: 2, Sugar: 5, Glycemic_Index: 55 };
+
+        const newEntry = {
+            food_name: cleanTitle || "Quick Meal",
+            meal_type: preset.meal_type,
+            Calories: preset.Calories,
+            Protein: preset.Protein,
+            Carbs: preset.Carbs,
+            Fat: preset.Fat,
+            Fiber: preset.Fiber,
+            Sugar: preset.Sugar,
+            Glycemic_Index: preset.Glycemic_Index,
+            logged_at: new Date().toISOString(),
+        };
+
+        const keyMeals = scopedKey("nutriplan_logged_meals");
+        let meals = [];
+        try {
+            meals = JSON.parse(localStorage.getItem(keyMeals) || "[]");
+            if (!Array.isArray(meals)) meals = [];
+        } catch {
+            meals = [];
+        }
+        meals.unshift(newEntry);
+        localStorage.setItem(keyMeals, JSON.stringify(meals));
+        renderTargetsAndMeals();
+
+        try {
+            await fetch("/api/sync-meals", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({ meals }),
+            });
+        } catch {
+            // Keep local entry if offline
+        }
+    });
 }
 
 function clearAllUserLocalData() {
@@ -120,6 +177,7 @@ async function hydrateUserFromServer() {
                 gender: latest.gender,
                 height_cm: latest.height_cm,
                 weight_kg: latest.weight_kg,
+                hba1c: latest.hba1c ?? null,
                 activity_level: latest.activity_level,
                 goal: latest.goal,
                 bmi: latest.bmi,
@@ -347,9 +405,18 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = "/login";
     });
 
-    document.getElementById("clearLogBtn")?.addEventListener("click", () => {
-        localStorage.removeItem(scopedKey("nutriplan_logged_meals"));
+    document.getElementById("clearLogBtn")?.addEventListener("click", async () => {
+        localStorage.setItem(scopedKey("nutriplan_logged_meals"), JSON.stringify([]));
         localStorage.removeItem(scopedKey("nutriplan_daily_log"));
         renderTargetsAndMeals();
+
+        try {
+            await fetch("/api/meal-logs/today", {
+                method: "DELETE",
+                credentials: "include",
+            });
+        } catch {
+            // Keep local clear if offline
+        }
     });
 });

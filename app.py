@@ -944,6 +944,31 @@ def api_delete_target_history_item(target_id: int):
         cursor.close()
         conn.close()
 
+@app.route("/api/meal-logs/today", methods=["DELETE"])
+def api_clear_today_meals():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "error": "Not authenticated."}), 401
+
+    conn = get_db_connection()
+    if conn is None:
+        return jsonify({"success": False, "error": "Cannot connect to MySQL database."}), 500
+
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "DELETE FROM meal_logs WHERE user_id = %s AND DATE(created_at) = CURDATE()",
+            (user_id,),
+        )
+        conn.commit()
+        return jsonify({"success": True, "deleted": cursor.rowcount})
+    except Error as err:
+        print(f"[MySQL Clear Meals Error] {err}", flush=True)
+        return jsonify({"success": False, "error": "Failed to clear today's meals."}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
 
 @app.route("/api/analyze-meal", methods=["POST"])
 def api_analyze_meal():
