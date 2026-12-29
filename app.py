@@ -543,14 +543,20 @@ def api_signup():
 
         if not is_verified:
             verify_url = f"{APP_BASE_URL}/verify-email?token={raw_token}"
-            if RESEND_API_KEY:
-                resend.api_key = RESEND_API_KEY
-                resend.Emails.send({
-                    "from": EMAIL_FROM,
-                    "to": [email],
-                    "subject": "Verify your NutriPlan email",
-                    "html": f"<p>Hi {name},</p><p>Click <a href='{verify_url}'>here</a> to verify your email (expires in 24 hours).</p>",
-                })
+            if not RESEND_API_KEY:
+                print("[Resend Warning] RESEND_API_KEY is not set; verification email skipped.", flush=True)
+            else:
+                try:
+                    resend.api_key = RESEND_API_KEY
+                    resp = resend.Emails.send({
+                        "from": EMAIL_FROM,
+                        "to": [email],
+                        "subject": "Verify your NutriPlan email",
+                        "html": f"<p>Hi {name},</p><p>Click <a href='{verify_url}'>here</a> to verify your email (expires in 24 hours).</p>",
+                    })
+                    print(f"[Resend Sent] {resp}", flush=True)
+                except Exception as err:
+                    print(f"[Resend Error] {err}", flush=True)
             return jsonify({
                 "success": True,
                 "requires_verification": True,
