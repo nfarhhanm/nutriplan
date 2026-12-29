@@ -317,3 +317,24 @@
         grid-template-columns: 1fr;
     }
 }
+
+.quick-log-card {
+    padding: 1.25rem 1.35rem;
+}
+
+.quick-log-card .panel-header {
+    margin-bottom: 0.85rem;
+}
+
+.quick-meal-btn {
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+}
+
+.quick-meal-btn:active {
+    transform: scale(0.985);
+}
+
+.sugar-warn-text {
+    color: var(--rose-700);
+    font-weight: 600;
+}
