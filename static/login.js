@@ -110,8 +110,12 @@ async function handleSignup(event) {
         showFeedback("Please enter a valid email address (e.g. name@example.com).", true);
         return;
     }
-    if (password.length < 6) {
-        showFeedback("Password must be at least 6 characters long.", true);
+    const strongPasswordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+    if (!strongPasswordRegex.test(password)) {
+        showFeedback(
+            "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 symbol.",
+            true
+        );
         return;
     }
     if (password !== confirmPassword) {
@@ -133,6 +137,13 @@ async function handleSignup(event) {
         }
 
         clearUserSession();
+        if (data.requires_verification) {
+            showFeedback(
+                data.message || "We sent a verification link to your email. Please verify before logging in.",
+                false
+            );
+            return;
+        }
         saveUserSession(data.user);
         window.location.href = "/survey";
     } catch (err) {

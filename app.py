@@ -4,8 +4,13 @@ import secrets
 import urllib.request
 import joblib
 import mysql.connector
-from mysql.connector import Error
 import pandas as pd
+import re
+import hashlib
+import resend
+from mysql.connector import Error
+from datetime import datetime, timedelta, timezone
+from flask import redirect
 from flask import Flask, jsonify, render_template, request, session
 from flask_cors import CORS
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -492,11 +497,22 @@ def api_signup():
     password = str(data.get("password", ""))
     provider = str(data.get("provider", "email")).strip().lower()
 
+    PASSWORD_POLICY_RE = re.compile(r"^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$")
+    RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+    EMAIL_FROM = os.environ.get("EMAIL_FROM", "NutriPlan <onboarding@resend.dev>").strip()
+    APP_BASE_URL = os.environ.get("APP_BASE_URL", "http://127.0.0.1:5000").rstrip("/")
+
+
+    def is_strong_password(password: str) -> bool:
+        return bool(PASSWORD_POLICY_RE.match(password or ""))
+
     if not name or not email:
         return jsonify({"success": False, "error": "Name and email are required."}), 400
-    if provider == "email" and len(password) < 6:
-        return jsonify({"success": False, "error": "Password must be at least 6 characters."}), 400
-
+    if provider == "email" and not is_strong_password(password):
+        return jsonify({
+            "success": False,
+            "error": "Password must be at least 8 characters with 1 uppercase letter, 1 number, and 1 symbol.",
+        }), 400
     try:
         conn = mysql.connector.connect(**DB_CONFIG)
     except Error as err:
@@ -509,21 +525,45 @@ def api_signup():
             return jsonify({"success": False, "error": "Email already registered."}), 409
 
         pw_hash = generate_password_hash(password) if password else None
+        is_verified = 1 if provider == "google" else 0
+        raw_token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
+        expires_at = (datetime.now(timezone.utc) + timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
+
         cursor.execute(
-            "INSERT INTO users (full_name, email, password_hash, auth_provider) VALUES (%s, %s, %s, %s)",
-            (name, email, pw_hash, provider),
+            """
+            INSERT INTO users
+              (full_name, email, password_hash, auth_provider, email_verified, verification_token_hash, verification_expires_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """,
+            (name, email, pw_hash, provider, is_verified, token_hash, expires_at if not is_verified else None),
         )
         conn.commit()
         user_id = cursor.lastrowid
+
+        if not is_verified:
+            verify_url = f"{APP_BASE_URL}/verify-email?token={raw_token}"
+            if RESEND_API_KEY:
+                resend.api_key = RESEND_API_KEY
+                resend.Emails.send({
+                    "from": EMAIL_FROM,
+                    "to": [email],
+                    "subject": "Verify your NutriPlan email",
+                    "html": f"<p>Hi {name},</p><p>Click <a href='{verify_url}'>here</a> to verify your email (expires in 24 hours).</p>",
+                })
+            return jsonify({
+                "success": True,
+                "requires_verification": True,
+                "message": "Account created. Check your email for the verification link before logging in.",
+            }), 201
+
         session.clear()
         session["user_id"] = user_id
-
-        return jsonify(
-            {
-                "success": True,
-                "user": {"user_id": user_id, "name": name, "email": email, "method": provider},
-            }
-        )
+        return jsonify({
+            "success": True,
+            "requires_verification": False,
+            "user": {"user_id": user_id, "name": name, "email": email, "method": provider},
+        })
     finally:
         cursor.close()
         conn.close()
@@ -534,6 +574,15 @@ def api_login():
     data = request.get_json(force=True)
     email = str(data.get("email", "")).strip().lower()
     password = str(data.get("password", ""))
+
+    PASSWORD_POLICY_RE = re.compile(r"^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$")
+    RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+    EMAIL_FROM = os.environ.get("EMAIL_FROM", "NutriPlan <onboarding@resend.dev>").strip()
+    APP_BASE_URL = os.environ.get("APP_BASE_URL", "http://127.0.0.1:5000").rstrip("/")
+
+
+    def is_strong_password(password: str) -> bool:
+        return bool(PASSWORD_POLICY_RE.match(password or ""))
 
     if not email:
         return jsonify({"success": False, "error": "Email is required."}), 400
@@ -552,6 +601,12 @@ def api_login():
 
         if user["password_hash"] and not check_password_hash(user["password_hash"], password):
             return jsonify({"success": False, "error": "Incorrect password."}), 401
+
+        if user.get("auth_provider") == "email" and not user.get("email_verified"):
+            return jsonify({
+                "success": False,
+                "error": "Please verify your email address using the link sent to your inbox before logging in.",
+            }), 403
 
         session.clear()
         session["user_id"] = user["user_id"]
@@ -675,6 +730,53 @@ def api_me():
                 },
             }
         )
+    finally:
+        cursor.close()
+        conn.close()
+
+@app.route("/verify-email", methods=["GET"])
+def verify_email():
+    import hashlib
+
+    token = str(request.args.get("token", "")).strip()
+    if not token:
+        return "Invalid verification link.", 400
+
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    conn = get_db_connection()
+    if conn is None:
+        return "Database unavailable.", 500
+
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT user_id, verification_expires_at
+            FROM users
+            WHERE verification_token_hash = %s
+            """,
+            (token_hash,),
+        )
+        user = cursor.fetchone()
+        if not user:
+            return "Verification link is invalid or already used.", 400
+
+        exp = user.get("verification_expires_at")
+        if exp and datetime.now(timezone.utc) > exp.replace(tzinfo=timezone.utc):
+            return "Verification link has expired. Please sign up again or request a new link.", 400
+
+        cursor.execute(
+            """
+            UPDATE users
+            SET email_verified = 1, verification_token_hash = NULL, verification_expires_at = NULL
+            WHERE user_id = %s
+            """,
+            (user["user_id"],),
+        )
+        conn.commit()
+        session.clear()
+        session["user_id"] = user["user_id"]
+        return redirect("/survey?verified=1")
     finally:
         cursor.close()
         conn.close()

@@ -289,3 +289,10 @@ body {
 .hidden {
     display: none !important;
 }
+
+.password-hint {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
