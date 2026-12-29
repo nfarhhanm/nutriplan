@@ -1,9 +1,9 @@
 const WATER_STORAGE_KEY = "nutriplan_water_glasses";
 const QUICK_MEAL_PRESETS = {
-    "nasi lemak (egg, ikan bilis, peanut set)": { meal_type: "Breakfast", Calories: 202.0, Protein: 6.85, Carbs: 24.16, Fat: 8.2, Fiber: 2.11, Sugar: 2.51, Glycemic_Index: 55 },
-    "teh tarik kurang manis": { meal_type: "Snacks", Calories: 110.0, Protein: 3.0, Carbs: 16.0, Fat: 3.5, Fiber: 0.0, Sugar: 12.0, Glycemic_Index: 70 },
-    "rolled oats with chia seeds & berries": { meal_type: "Breakfast", Calories: 320.0, Protein: 12.0, Carbs: 46.0, Fat: 9.0, Fiber: 8.0, Sugar: 5.0, Glycemic_Index: 45 },
-    "nasi goreng": { meal_type: "Lunch", Calories: 153.0, Protein: 4.91, Carbs: 17.06, Fat: 6.9, Fiber: 1.39, Sugar: 0.0, Glycemic_Index: 55 },
+    "nasi-lemak": { name: "Nasi lemak (egg, ikan bilis, peanut set)", meal_type: "Breakfast", Calories: 202.0, Protein: 6.85, Carbs: 24.16, Fat: 8.2, Fiber: 2.11, Sugar: 2.51, Glycemic_Index: 55 },
+    "teh-tarik": { name: "Teh Tarik Kurang Manis", meal_type: "Snacks", Calories: 110.0, Protein: 3.0, Carbs: 16.0, Fat: 3.5, Fiber: 0.0, Sugar: 12.0, Glycemic_Index: 70 },
+    "oats-chia": { name: "Rolled Oats with Chia Seeds & Berries", meal_type: "Breakfast", Calories: 320.0, Protein: 12.0, Carbs: 46.0, Fat: 9.0, Fiber: 8.0, Sugar: 5.0, Glycemic_Index: 45 },
+    "nasi-goreng": { name: "Nasi goreng", meal_type: "Lunch", Calories: 153.0, Protein: 4.91, Carbs: 17.06, Fat: 6.9, Fiber: 1.39, Sugar: 0.0, Glycemic_Index: 55 },
 };
 
 function getUserScope() {
@@ -17,20 +17,19 @@ function scopedKey(baseKey) {
 }
 
 function bindQuickLogMeals() {
-    const container = document.getElementById("quickLogMeals") || document.querySelector(".quick-log-grid, .quick-log-card");
+    const container = document.getElementById("quickLogGrid") || document.getElementById("quickLogMeals") || document.querySelector(".quick-log-grid");
     if (!container) return;
 
     container.addEventListener("click", async (e) => {
-        const card = e.target.closest("[data-quick-meal], .quick-meal-btn, .quick-log-item, button");
+        const card = e.target.closest(".quick-meal-btn, [data-quick-meal]");
         if (!card || !container.contains(card)) return;
 
-        const heading = card.querySelector("strong, h4, .meal-title")?.textContent || card.dataset.quickMeal || card.textContent;
-        const cleanTitle = String(heading || "").split("\n")[0].trim();
-        const key = cleanTitle.toLowerCase();
-        const preset = QUICK_MEAL_PRESETS[key] || { meal_type: "Snacks", Calories: 200, Protein: 8, Carbs: 25, Fat: 6, Fiber: 2, Sugar: 5, Glycemic_Index: 55 };
+        const key = String(card.dataset.quickMeal || "").trim().toLowerCase();
+        const heading = card.querySelector("strong")?.textContent?.trim() || "Quick Meal";
+        const preset = QUICK_MEAL_PRESETS[key] || { name: heading, meal_type: "Snacks", Calories: 200, Protein: 8, Carbs: 25, Fat: 6, Fiber: 2, Sugar: 5, Glycemic_Index: 55 };
 
         const newEntry = {
-            food_name: cleanTitle || "Quick Meal",
+            food_name: preset.name || heading,
             meal_type: preset.meal_type,
             Calories: preset.Calories,
             Protein: preset.Protein,
@@ -388,6 +387,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderProfileMetrics();
     renderTargetsAndMeals();
     renderWaterTracker();
+    bindQuickLogMeals();
     hydrateUserFromServer();
 
     document.getElementById("resetWaterBtn")?.addEventListener("click", () => {
@@ -406,14 +406,23 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.getElementById("clearLogBtn")?.addEventListener("click", async () => {
+        const emptyPlan = { Breakfast: [], Lunch: [], Dinner: [], Snacks: [] };
         localStorage.setItem(scopedKey("nutriplan_logged_meals"), JSON.stringify([]));
         localStorage.removeItem(scopedKey("nutriplan_daily_log"));
+        localStorage.setItem(scopedKey("nutriplan_meal_plan"), JSON.stringify(emptyPlan));
+        localStorage.setItem(scopedKey("nutriplan_meal_plan_cleared_v1"), "1");
         renderTargetsAndMeals();
 
         try {
             await fetch("/api/meal-logs/today", {
                 method: "DELETE",
                 credentials: "include",
+            });
+            await fetch("/api/sync-meals", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({ meals: [] }),
             });
         } catch {
             // Keep local clear if offline
